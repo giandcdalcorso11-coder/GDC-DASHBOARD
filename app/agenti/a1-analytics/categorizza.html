@@ -186,6 +186,18 @@ function groupByMese(posts){
   return groups;
 }
 
+function allMesiInOrder(posts){
+  // Tutti i mesi presenti in POSTS, episodi di serie inclusi — a differenza di
+  // groupByMese(), che li esclude e quindi "perderebbe" un mese fatto SOLO di
+  // episodi di serie (es. novembre 2026: 5/5 post sono la serie, 0 da
+  // categorizzare). Senza questa lista quel mese sparirebbe dalla pagina
+  // invece di mostrare esplicitamente "niente da fare qui" — sembrerebbe che
+  // la pagina sia rimasta ferma al mese precedente.
+  const seen = new Set(), order = [];
+  posts.forEach(p=>{ if(!seen.has(p.mese)){ seen.add(p.mese); order.push(p.mese); } });
+  return order;
+}
+
 function serieCountByMese(posts){
   const counts = {};
   posts.filter(isSeriePost).forEach(p=>{ counts[p.mese] = (counts[p.mese]||0) + 1; });
@@ -207,7 +219,7 @@ function secondaryOptionsHtml(postId, primaria, current){
 function render(){
   const groups = groupByMese(POSTS);
   const container = document.getElementById('list');
-  const mesi = Object.keys(groups);
+  const mesi = allMesiInOrder(POSTS);
   if (mesi.length === 0){
     container.innerHTML = '<div class="empty-state">Nessun post ancora sincronizzato da A1 Monthly.<br>Torna qui dopo il run del 2 del mese.</div>';
     return;
@@ -217,7 +229,15 @@ function render(){
   const serieCount = serieCountByMese(POSTS);
 
   container.innerHTML = mesi.map(mese=>{
-    const list = groups[mese];
+    const list = groups[mese] || [];
+    if (list.length === 0){
+      // Mese presente (A1 ha girato) ma fatto SOLO di episodi di serie, già
+      // classificati da soli — va detto esplicitamente, non lasciato vuoto.
+      return `<div class="month-group">
+        <div class="month-head"><span class="month-label">${escapeHtml(mese)}</span><span class="month-badge done">&#10003; nessun post da categorizzare</span></div>
+        <div class="series-note">Questo mese A1 ha trovato solo ${serieCount[mese]||0} episodio/i "Capiamo la Sabbia", già classificati automaticamente — niente da fare qui.</div>
+      </div>`;
+    }
     const pending = list.filter(p=>!p.categoria_primaria).length;
     const badge = pending>0
       ? `<span class="month-badge pending">${pending} da categorizzare</span>`
