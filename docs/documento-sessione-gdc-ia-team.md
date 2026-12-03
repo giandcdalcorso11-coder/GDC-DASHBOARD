@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC IA TEAM
 
-**Versione:** 57
-**Ultimo aggiornamento:** 2026-11-24 18:46
+**Versione:** 58
+**Ultimo aggiornamento:** 2026-12-03 22:10
 
 ## Vision
 
@@ -221,7 +221,7 @@ Vincolo esplicito: nessun costo API a consumo aggiuntivo — si resta dentro l'a
 
 ### Step 8 — Bottone trigger verso sessione Claude Code dedicata
 
-**Stato:** in corso
+**Stato:** completato — primo ciclo reale eseguito con successo (03/12/2026, vedi nota sotto e voce di Storico sessioni)
 
 **Obiettivo:** un bottone nella webapp apre la sessione Claude Code dedicata ad A1-A4 con il messaggio del mese già pronto da incollare.
 
@@ -239,7 +239,7 @@ Vincolo esplicito: nessun costo API a consumo aggiuntivo — si resta dentro l'a
 **Note (cronologia dello step):**
 - [2026-11-15] Step avviato. Creata la sessione Claude Code dedicata e persistente (repo `giandcdalcorso11-coder/GDC-DASHBOARD`, branch `main`, stesso environment/connettori di questa sessione — Supabase, Google Drive, GitHub già disponibili senza configurazione aggiuntiva). Messaggio di setup iniziale le assegna il ruolo (eseguire A2→A3→A4 nell'ordine, leggendo i prompt in `docs/prompts/` e lo stato del progetto da `docs/documento-sessione-gdc-ia-team.md` prima di ogni ciclo, scrivendo una propria voce di storico dopo ogni ciclo eseguito, commit+push su `main`). Confermato pronta e in attesa (non esegue nulla finché Gianluca non chiede un mese specifico).
 - [2026-11-15] Aggiunto il bottone nella webapp: nuova card "Ciclo editoriale mensile" in cima a `page_home_v25.html` (sopra la lista degli agenti, perché l'azione è trasversale A2→A3→A4, non di un singolo agente) con due pulsanti — "Apri sessione" (link fisso alla sessione dedicata) e "Copia messaggio" (riusa il popup generico `openMsg()` già esistente sulla pagina, nessun nuovo meccanismo). Messaggio precompilato (`MSG_CICLO`) generato con mese corrente/precedente dinamici, stesso pattern già in uso per gli altri messaggi della pagina.
-- Non ancora verificato con un ciclo reale completo (Gianluca non ha ancora lanciato il primo ciclo dalla sessione dedicata) — prossimo passo per chiudere lo step.
+- [2026-12-03] **Primo ciclo reale eseguito con successo da questa sessione dedicata**, chiudendo lo step: A2 (report Novembre 2026), A3 (piano Dicembre 2026) e A4 (brief Dicembre 2026) generati in sequenza, con autocontrollo di `agent_states` prima di ogni passaggio e nessun gap di dati (primo ciclo senza il doppio binario Drive/Supabase dei mesi di migrazione). Dettagli completi, incluso un bug reale trovato nel connector Drive, nella voce di Storico sessioni dello stesso giorno. Non verificabile da qui se l'avvio sia passato dal bottone "Apri sessione"/"Copia messaggio" della home o da un messaggio diretto di Gianluca a questa stessa sessione persistente — in entrambi i casi il meccanismo di fondo (sessione dedicata raggiungibile, che esegue A2→A3→A4 e aggiorna da sola stato/documento) è ora provato funzionante end-to-end.
 
 ### Step 9 — Pagina Impostazioni/notifiche
 
@@ -447,6 +447,44 @@ Vincolo esplicito: nessun costo API a consumo aggiuntivo — si resta dentro l'a
 - [2026-11-24] **Forma delle card dell'hub**: su richiesta di Gianluca, rimosso il pallino con l'icona freccia da entrambe le card e sostituita la forma rettangolare con un'unica forma SVG (angoli sinistri arrotondati 20px come il resto dell'app, punta a destra **a tutta altezza** con angolo a 45° — lo stesso della vecchia freccia nel pallino rimosso, scelto per coerenza col resto della webapp dopo una verifica nel codice). Un primo tentativo con un piccolo triangolo CSS separato attaccato al bordo destro è stato **scartato da Gianluca**: lasciava un'interruzione visibile nel contorno dove iniziava la punta. Nella versione finale bordo e sfumatura decorativa fanno parte della stessa forma SVG (un unico `path`), quindi restano continui anche in hover. La card non occupa più spazio di prima (la punta "scava" nell'angolo destro invece di aggiungersi oltre il bordo originale), e il contenuto si restringe della stessa misura della punta restando centrato nello spazio utile rimasto — nessun bisogno di ricentrare la pagina.
 
 ## Storico sessioni
+
+### [2026-12-03 22:10] Primo ciclo editoriale reale dalla sessione Claude Code dedicata (Step 8) — A2→A3→A4 su Novembre/Dicembre 2026
+
+**Riepilogo:** Gianluca ha chiesto da questa sessione dedicata il ciclo editoriale completo: A2 (report Novembre 2026, mese chiuso), A3 (piano Dicembre 2026) e A4 (brief apertura Dicembre 2026). Chiude di fatto lo Step 8 (vedi Pipeline), rimasto "in corso" in attesa di un primo ciclo reale. Il repo locale di questa sessione era basato su un checkout di `main` vecchio di ~3 settimane (ultimo aggiornamento visto: 15/11): il `git push` finale ha rivelato la divergenza, risolta con un `git reset --hard origin/main` e la riscrittura di questa voce sulla base reale aggiornata — nessuna perdita di lavoro, il commit scartato conteneva solo testo di documentazione non ancora pubblicato.
+
+**Cosa è stato fatto:**
+- Letti, prima di eseguire, `docs/documento-sessione-gdc-ia-team.md` (nella sua versione disponibile al checkout, poi corretta a posteriori) e i tre prompt agente più recenti disponibili in quel momento (`docs/prompts/Agente2_auto_prompt_v19.md`, `Agente3_auto_prompt_v13.md`, `Agente4_auto_prompt_v8.md`). **Nota per chi legge in futuro:** questi percorsi/versioni sono superati — i prompt vivono ora in `docs/prompts/a2-analyst.md` (v20, con un gate di categorizzazione che questa run ha comunque soddisfatto di fatto: verificato manualmente `select count(*) from posts where mese='Novembre 2026' and categoria_primaria is null` → 0, prima di procedere) e negli equivalenti `a3-planner.md`/`a4-brief.md`.
+- Controllato `agent_states` prima di ogni passaggio (a1→done su Novembre con 5 post/5 stories, a2→ready) e la categorizzazione dei post di Novembre (0 su 5 senza categoria) prima di avviare A2.
+- **A2 — Report Novembre 2026**: dati letti dal Google Sheet `Instagram_Analytics_GDC`. Scritto `report_mensili` (a2, Novembre 2026, 39.190 caratteri), `activity_log`, `agent_states` a2→done (7 post: 5 ORIGINALE + 2 REPOST, 5 stories) e a3→ready.
+- **A3 — Piano Dicembre 2026**: letti report A2 Novembre (appena scritto), piano A3 Novembre (da Supabase) e il calendario impegni di Dicembre dalla tabella `bpt_calendars` (alimentata da uno script BPT esterno a questa sessione, non ancora documentato in questo file prima d'ora — contiene tornei/trasferte già pronti come "Calendario impegni" richiesto da A3; trovato un torneo reale, Beach Elite Itapema in Brasile, 9–13/12, partenza 3/12, rientro 14/12). Scritto `report_mensili` (a3, Dicembre 2026, 21.728 caratteri), `activity_log`, `agent_states` a3→done e a4→ready.
+- **A4 — Brief Dicembre 2026**: letti piano A3 Dicembre e Novembre, report A2 Novembre e Ottobre (tutti da Supabase, nessun link Drive necessario per la prima volta). Scritto `report_mensili` (a4, Dicembre 2026, 16.332 caratteri), `activity_log`, `agent_states` a4→done.
+- Verificato con script Python (non solo a occhio), prima di scrivere: offset del giorno della settimana e completezza dei giorni dei calendari HTML (Novembre per A2, Dicembre per A3); conteggio esatto dei caratteri HTML dopo ogni `INSERT` confrontato col file locale, per escludere troncamenti nell'escaping SQL.
+- Verificato via `activity_log` (prima del push) che nessun altro run reale di A2/A3/A4 su Novembre/Dicembre 2026 fosse già avvenuto nel frattempo tramite il flusso v20/bottone webapp — i soli record esistenti per quei mesi erano quelli di questa sessione: nessun dato di qualcun altro è stato sovrascritto.
+
+**Bug/scoperta: il riassunto testuale del connector Google Drive tronca le righe reali a 5 per sheet**
+
+**Sintomo:** la prima lettura di `Instagram_Analytics_GDC` tramite `read_file_content` (Google Drive connector) mostrava, per il foglio "Insights Post", esattamente 5 righe per Novembre 2026 (4 episodi della serie + 1 repost) — numero che per puro caso coincideva con l'ipotesi iniziale "un lunedì della serie saltato (EP.5)".
+
+**Causa:** `read_file_content` restituisce solo un campione delle prime righe di ogni sheet (comportamento non documentato esplicitamente, dedotto dall'uso), non l'intero contenuto. Il foglio ordina le righe per mese decrescente e, dentro il mese, per data decrescente: le righe più vecchie di Novembre (inclusa EP.5 del 02/11 e un secondo repost dello stesso giorno) erano oltre il taglio dei 5 record mostrati.
+
+**Fix applicato (per questa sessione, non un fix di codice):** scaricato l'intero file come `.xlsx` con `download_file_content` ed esportazione `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, poi letto con `openpyxl` in Python — nessun limite di righe. Risultato corretto: 7 post totali a Novembre (5 ORIGINALE, tutti episodi EP.5–EP.9 della serie, nessun lunedì saltato; 2 REPOST, non 1). Report A2 e analisi a cascata (A3, A4) costruiti sui dati completi.
+
+**Decisioni prese:**
+- Contesto: come trattare l'assenza totale di post non-serie (SPORT/RELATION/GDC STUFF) a Novembre 2026 — tutti e 5 i post ORIGINALE del mese sono risultati episodi della serie; i 3 slot liberi pianificati da A3 a metà Novembre non sono mai usciti (0/3, 0%).
+  Decisione: trattarlo come un dato da cui ricalibrare (principio "piano non seguito non è un fallimento, è un dato" del prompt A3), non come un errore da correggere a ritroso. Per Dicembre: baseline ER_ORIGINALE escluso DIVULGAZIONE riportata invariata da Ottobre (5,43%, carry-forward esplicito, perché Novembre non ha fornito dati per aggiornarla); calibrazione dell'asticella a +0% (slot liberi non rispettati, <50%); target di slot liberi ridotto da 3 a 2 per realismo produttivo; obiettivi specifici della serie (fissati a Novembre: ER 7,5%, salvataggi ≥10, reach ~2.000, mai raggiunti nei 5 episodi) rivisti al ribasso (ER ~6,5%, salvataggi ≥5, reach ~1.300).
+- Contesto: EP.10 (07/12) ed EP.11 (14/12) cadono rispettivamente durante la trasferta verso il Brasile e il giorno del rientro dal torneo.
+  Decisione: trattarli come slot fissi che non si spostano (regola esplicita del prompt A3/A4 per la serie), segnalando sia nel piano sia nel brief la necessità di prepararli prima della partenza del 3/12.
+- Contesto: A4 propone temi per i 4 episodi della serie di Dicembre (EP.10–EP.13), per cui A3 aveva lasciato solo "titolo da confermare".
+  Decisione: proporre temi coerenti con l'arco narrativo già stabilito dagli episodi precedenti (livelli del circuito, montepremi, zone, Future/Elite), segnalandoli esplicitamente come "proposta, da confermare con Gianluca" — coerente col ruolo di A4 come consulente creativo, non come fonte di dati.
+- Contesto: al momento del push, scoperta una divergenza di ~3 settimane tra il repo locale di questa sessione e `main` reale (Step 7 e Step 8 nel frattempo avanzati, prompt agente rinominati e aggiornati a v20, pagine ridisegnate, enforcement ruoli, ecc.).
+  Decisione: non forzare il push della prima voce di Storico sessioni (basata su un `main` superato); fatto `git reset --hard origin/main` e riscritta la voce sulla base reale, verificando prima via Supabase che nessun lavoro reale fosse a rischio di essere sovrascritto.
+  Alternative scartate: push diretto o force-push della versione basata sul `main` vecchio — avrebbe sovrascritto ~130 commit di lavoro reale sul documento di sessione e sulle pagine della webapp.
+
+**File consegnati/modificati:** nessun file di codice toccato in questo ciclo (solo esecuzione del flusso editoriale già costruito). Scritture su Supabase: `report_mensili` (a2/Novembre 2026, a3/Dicembre 2026, a4/Dicembre 2026), `activity_log` (3 righe), `agent_states` (a2, a3, a4 → done in sequenza). `docs/documento-sessione-gdc-ia-team.md` (questa voce + aggiornamento Step 8).
+
+**Impatto su Vision/Pipeline:** Step 8 passa da "in corso" a "completato" — primo ciclo reale riuscito end-to-end. Suggerimento per la prossima sessione che lavora sui prompt agente: valutare se aggiornare i riferimenti nei prompt stessi (o in un punto più visibile di questo documento) per chiarire che la posizione canonica è `docs/prompts/<nome-agente>.md` senza numero di versione nel nome file, visto che questa sessione — seguendo un'istruzione di ruolo che indicava ancora i vecchi nomi file — ha rischiato di lavorare su prompt superati (nel merito non è successo: il contenuto letto era comunque aggiornato fino alla v19, e la v20 introduce solo un gate già soddisfatto di fatto da questa run).
+
+---
 
 ### [2026-11-24 18:46] Card "GDC IA TEAM": fix del taglio loghi, finestra come logo Studio, nuova forma a punta delle card hub
 
