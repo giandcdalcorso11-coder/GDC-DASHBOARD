@@ -81,7 +81,7 @@ body{font-family:'Jost',sans-serif;background:var(--carta);color:var(--nero);min
     <div class="status-msg" id="statusMsg"></div>
   </div>
 
-  <div class="note">Nota: questo file sostituisce il passaggio "esporta → carica su Drive in una cartella precisa". Il caricamento su Supabase è attivo da subito; la lettura automatica da parte di A1 Monthly (oggi ancora dalla cartella Drive) viene aggiornata in un passaggio successivo per leggere da qui.</div>
+  <div class="note">Nota: questo file sostituisce il passaggio "esporta → carica su Drive in una cartella precisa". A1 Monthly legge il repost direttamente da qui — appena carichi il file viene avviato un controllo che lo recupera senza bisogno di rilanciare nulla a mano.</div>
 </div>
 
 <div class="role-info-overlay" id="roleInfoOverlay" onclick="closeRoleInfoIfBg(event)">
@@ -193,8 +193,13 @@ uploadBtn.addEventListener('click', async ()=>{
     if(!res.ok){ const t=await res.text(); throw new Error('HTTP '+res.status+' '+t); }
     uploadBtn.textContent='Caricato ✓';
     uploadBtn.classList.add('done');
-    statusMsg.textContent='Salvato come '+path+' — pronto per il prossimo ciclo A1 Monthly.';
+    statusMsg.textContent='Salvato come '+path+' — controllo in corso...';
     statusMsg.className='status-msg ok';
+    // Avvisa subito il watcher invece di aspettare il prossimo giro programmato
+    // (fire-and-forget: se fallisce, il watcher lo rileva comunque al check successivo)
+    sbFetch(SUPA_URL+'/rest/v1/rpc/trigger_mbs_watcher', { method:'POST' })
+      .then(()=>{ statusMsg.textContent='Salvato come '+path+' — controllo avviato, i repost arriveranno a breve se il mese li aspettava.'; })
+      .catch(e=>console.error('trigger_mbs_watcher', e));
   }catch(e){
     console.error('upload mbs csv', e);
     uploadBtn.disabled=false;
