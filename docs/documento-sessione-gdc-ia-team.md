@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC IA TEAM
 
-**Versione:** 58
-**Ultimo aggiornamento:** 2026-12-03 22:10
+**Versione:** 59
+**Ultimo aggiornamento:** 2026-12-16 22:54
 
 ## Vision
 
@@ -447,6 +447,44 @@ Vincolo esplicito: nessun costo API a consumo aggiuntivo — si resta dentro l'a
 - [2026-11-24] **Forma delle card dell'hub**: su richiesta di Gianluca, rimosso il pallino con l'icona freccia da entrambe le card e sostituita la forma rettangolare con un'unica forma SVG (angoli sinistri arrotondati 20px come il resto dell'app, punta a destra **a tutta altezza** con angolo a 45° — lo stesso della vecchia freccia nel pallino rimosso, scelto per coerenza col resto della webapp dopo una verifica nel codice). Un primo tentativo con un piccolo triangolo CSS separato attaccato al bordo destro è stato **scartato da Gianluca**: lasciava un'interruzione visibile nel contorno dove iniziava la punta. Nella versione finale bordo e sfumatura decorativa fanno parte della stessa forma SVG (un unico `path`), quindi restano continui anche in hover. La card non occupa più spazio di prima (la punta "scava" nell'angolo destro invece di aggiungersi oltre il bordo originale), e il contenuto si restringe della stessa misura della punta restando centrato nello spazio utile rimasto — nessun bisogno di ricentrare la pagina.
 
 ## Storico sessioni
+
+### [2026-12-16 22:54] Restyling GDC STUDIO: menù a linguetta, pagina Macchina, campo Marca bobine, pulizia Supabase
+
+**Riepilogo:** Sessione dedicata a GDC STUDIO — rimosso il progetto thumbnail abbandonato da Supabase, rifatti menù/topbar e pagina Macchina (tipologie con emoji), riquadri per Pezzi/Prezzo negli ordini, inserite 3 bobine nuove e aggiunto il campo Marca alle bobine; tutto pubblicato in `main`.
+
+**Cosa è stato fatto:**
+- Audit Supabase: confermate le tabelle usate da Studio e IA TEAM. Eliminate le 9 tabelle `thumb_*` (progetto estraneo di generatore thumbnail YouTube, vuote o con sole righe di configurazione). Tenute `user_settings` (già decisa per lo Step 9), `pipeline_states`, `drive_cache`. Le 3 Edge Function collegate (`analyze-script`, `generate-thumbnail`, `fetch-channel-videos`) non sono eliminabili dagli strumenti MCP: da cancellare a mano dalla dashboard Supabase. `hyper-api` sembra un duplicato di `upsert_company`, non toccata.
+- **Bug: linee tratteggiate della pagina Macchina storte al primo caricamento**
+  **Sintomo:** le linee verso i componenti erano sbagliate all'apertura e si correggevano solo al primo trascinamento.
+  **Causa:** le linee iniziali usavano `calc(50% + …px)` come attributo SVG, non valido in SVG; si correggevano solo quando `updateSvgLines` ricalcolava in pixel.
+  **Fix applicato:** linee calcolate in pixel dopo l'inserimento nel DOM, ridisegnate con `ResizeObserver`; rimossi gli ascoltatori `mousemove`/`mouseup` che si accumulavano a ogni render. Verificato in browser di test.
+- Pagina Macchina: pulsante ✏️ per cambiare tipologia su ogni scheda (mappa ed elenco), selettore con tipologie esistenti + creazione di nuove (nome libero + emoji da griglia o scritta a mano), cambio tipologia disponibile anche durante la creazione di un componente. Nuova tabella `studio_hardware_types`.
+- **Bug: modifiche ai componenti "seed" della Macchina non persistite**
+  **Sintomo:** spostamenti/stati dei componenti iniziali sembravano funzionare ma andavano persi.
+  **Causa:** la tabella `studio_hardware` era vuota (i componenti erano solo dati di esempio in memoria) e `updHW` faceva una PATCH su righe inesistenti.
+  **Fix applicato:** `updHW` ora salva l'intera riga in upsert. Verificato solo a livello di codice.
+- Menù superiore: linguetta sabbia unica che scorre tra le voci (si allunga su tutta la riga e poi si restringe sulla voce scelta), raccordata con curve alla pagina, sfumatura sabbia→carta, angoli superiori arrotondati (solo desktop/iPad; mobile invariato). Topbar: pillola Hub appuntita a sinistra (stile del resto della webapp), stato "Salvato" come testo con pallino tra Hub e Calcolatore, logo GDC stuff a destra più grande.
+- Ordini: campi Pezzi e € con riquadro/contorno.
+- Dati: inseriti 3 acquisti Amazon nel Magazzino (eSUN nero PLA 15,19 €, SUNLU blu PLA+ 24,69 €, SUNLU giallo PLA+ 23,99 €; 1000 g con 900 g residui) più le 3 spese "materiale" corrispondenti nel Bilancio.
+- Campo **Marca** sulle bobine: colonna `marca` su `studio_filaments`, campo nel form "Nuova bobina" (con suggerimenti dalle marche già usate), campo modificabile sulla scheda, marca mostrata nel Calcolatore e nella descrizione della spesa automatica. Backfill: 22 SUNLU, 2 Bambu Lab (prime due storiche), 1 Geetech (TPU), 1 Deeplee (verde acqua), 1 eSUN (ultimo PLA nero).
+- Risolto un conflitto di merge con `main`, che nel frattempo aveva aggiunto i controlli di ruolo (`gateStudio`, `data-gate`) a `gdc_studio.html`: i controlli sono stati mantenuti su tutta la pagina Macchina.
+
+**Decisioni prese:**
+- Contesto: prezzi delle bobine dagli screenshot Amazon. Decisione: registrati i prezzi IVA inclusa mostrati sulle schede, coerenti con le spese recenti (es. refill bianco 52,99 €). Da rivedere se: si vuole contabilizzare IVA esclusa.
+- Contesto: "tutti a 900g già". Decisione: interpretato come 900 g residui su 1000 g. Da rivedere se: intendeva 900 g totali.
+- Contesto: tipologie personalizzate della Macchina. Decisione: tabella dedicata `studio_hardware_types` invece di un campo emoji sul componente. Alternativa scartata: menù a tendina fisso per la marca delle bobine (scelto campo libero con suggerimenti).
+- Non inseriti: l'articolo oscurato dell'ordine del 24/11 e i dissipatori dell'ordine del 30/11 (non filamenti, offerti come spesa "attrezzatura" ma non richiesti).
+
+**File consegnati/modificati:**
+- `gdc_studio.html` (menù, topbar, Macchina, Ordini, Magazzino)
+- `supabase/migrations/20261116_drop_unused_thumb_tables.sql`
+- `supabase/migrations/20261124_add_studio_hardware_types.sql`
+- `supabase/migrations/20261216_add_marca_to_studio_filaments.sql`
+- Dati Supabase: 3 righe in `studio_filaments` e 3 in `studio_expenses`; colonna `marca` valorizzata su tutte le bobine.
+
+**Problemi aperti:** eliminare a mano le 3 Edge Function thumbnail dalla dashboard Supabase; decidere se eliminare anche `hyper-api`; nome, sottotitolo e cliente degli ordini hanno ancora solo la riga tratteggiata (proposto un riquadro, non richiesto).
+
+---
 
 ### [2026-12-03 22:10] Primo ciclo editoriale reale dalla sessione Claude Code dedicata (Step 8) — A2→A3→A4 su Novembre/Dicembre 2026
 
