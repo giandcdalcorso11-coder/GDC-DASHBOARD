@@ -448,7 +448,7 @@ function toSnake(o){
   const r={};Object.entries(o).forEach(([k,v])=>{r[m[k]||k]=v;});return r;
 }
 function fromRow(r){
-  return{id:r.id,colore:r.colore,tipo:r.tipo,grammiTotali:r.grammi_totali,grammiResidui:r.grammi_residui,prezzoPagato:r.prezzo_pagato,data:r.data,
+  return{id:r.id,colore:r.colore,marca:r.marca||'',tipo:r.tipo,grammiTotali:r.grammi_totali,grammiResidui:r.grammi_residui,prezzoPagato:r.prezzo_pagato,data:r.data,
     nome:r.nome,sottotitolo:r.sottotitolo,cliente:r.cliente,pezzi:r.pezzi,stato:r.stato,prezzo:r.prezzo,pagato:r.pagato,bobinaUsage:r.bobina_usage||[],
     descrizione:r.descrizione,importo:r.importo,categoria:r.categoria,note:r.note,x:r.x,y:r.y};
 }
@@ -688,7 +688,7 @@ function renderCalcEdit(el){
   allBobine.forEach(b=>{
     const usage=(f.bobinaUsage||[]).find(u=>u.id===b.id);const isSel=!!usage;
     const row=mk('div','');row.style.cssText='padding:10px 12px;border-radius:9px;border:2px solid '+(isSel?'#C4A865':'#DDD6CB')+';background:'+(isSel?'#E9DFC9':'#FAFAF5')+';cursor:pointer;margin-bottom:7px;display:flex;justify-content:space-between;align-items:center';
-    row.innerHTML='<div><div style="font-weight:700;font-size:12px">'+b.colore+(b.tipo!=='PLA'?' ('+b.tipo+')':'')+'</div><div style="font-size:10px;color:var(--grigio-lt)">'+b.grammiResidui+'g · €'+(b.prezzoPagato/b.grammiTotali*1000).toFixed(0)+'/kg</div></div>'+(isSel?'<span style="font-size:15px">✓</span>':'');
+    row.innerHTML='<div><div style="font-weight:700;font-size:12px">'+b.colore+(b.marca?' · '+escH(b.marca):'')+(b.tipo!=='PLA'?' ('+b.tipo+')':'')+'</div><div style="font-size:10px;color:var(--grigio-lt)">'+b.grammiResidui+'g · €'+(b.prezzoPagato/b.grammiTotali*1000).toFixed(0)+'/kg</div></div>'+(isSel?'<span style="font-size:15px">✓</span>':'');
     row.onclick=()=>{if(isSel)f.bobinaUsage=(f.bobinaUsage||[]).filter(u=>u.id!==b.id);else f.bobinaUsage=[...(f.bobinaUsage||[]),{id:b.id,grammi:''}];render();};
     bc.appendChild(row);
     if(isSel){const gr=mk('div','');gr.style.cssText='display:flex;gap:8px;margin-top:-2px;padding-left:10px;margin-bottom:7px;align-items:center';gr.innerHTML='<div style="font-size:11px;color:var(--grigio);flex-shrink:0">Grammi usati:</div>';const gi=inp('es. 45',usage.grammi,v=>{const u=f.bobinaUsage.find(x=>x.id===b.id);if(u)u.grammi=v;},'number');gi.style.cssText='padding:6px 9px;font-size:12px;flex:1';gr.appendChild(gi);bc.appendChild(gr);}
@@ -745,6 +745,7 @@ function sendToOrders(){
 
 // ── MAGAZZINO ──
 function renderFilaments(el){
+  ensureMarcheList();
   el.innerHTML='<div class="ttl">🧵 Magazzino Filamenti</div>';
   const inUso=filaments.filter(b=>b.grammiResidui>0);
   const archivio=filaments.filter(b=>b.grammiResidui<=0);
@@ -772,7 +773,7 @@ function renderFilaments(el){
     const c=card();
     // Header
     const hd=mk('div','');hd.style.cssText='display:flex;justify-content:space-between;margin-bottom:7px';
-    hd.innerHTML='<div><div style="font-weight:700;font-size:13px">'+b.colore+'</div><div style="font-size:11px;color:var(--grigio-lt)">'+b.tipo+' · '+b.data+'</div></div>';
+    hd.innerHTML='<div><div style="font-weight:700;font-size:13px">'+b.colore+'</div><div style="font-size:11px;color:var(--grigio-lt)">'+(b.marca?escH(b.marca)+' · ':'')+b.tipo+' · '+b.data+'</div></div>';
     // Actions: reset (only in archivio) + delete
     const acts=mk('div','');acts.style.cssText='display:flex;gap:4px;align-items:center';
     if(filSubTab==='archivio'){
@@ -797,6 +798,11 @@ function renderFilaments(el){
       gateEditableField(ri,'In modalità visualizzatore non puoi modificare il magazzino.');
       c.appendChild(ri);
     }
+    // Marca (modificabile)
+    const ml=mk('div','');ml.style.cssText='font-size:10px;color:var(--grigio-lt);margin-top:6px;text-transform:uppercase;letter-spacing:.05em';ml.textContent='Marca';c.appendChild(ml);
+    const mi=mk('input','inp');mi.placeholder='Marca';mi.value=b.marca||'';mi.setAttribute('list','marche-fil');mi.style.cssText='padding:5px 8px;font-size:12px;margin-top:2px';
+    mi.onblur=e=>{const v=e.target.value.trim();if(v!==(b.marca||''))updFil(b.id,{marca:v});};
+    gateEditableField(mi,'In modalità visualizzatore non puoi modificare il magazzino.');c.appendChild(mi);
     // Footer
     const ft=mk('div','');ft.style.cssText='font-size:11px;color:var(--grigio-lt);margin-top:6px';ft.textContent=b.grammiTotali+'g · '+(b.prezzoPagato>0?'€'+b.prezzoPagato.toFixed(2):'🎁 Regalo');c.appendChild(ft);
     g.appendChild(c);
@@ -807,6 +813,11 @@ function renderFilaments(el){
   applyStudioGateUI(el);
 }
 
+function ensureMarcheList(){
+  let dl=document.getElementById('marche-fil');if(!dl){dl=document.createElement('datalist');dl.id='marche-fil';document.body.appendChild(dl);}
+  const set=new Set(filaments.map(f=>f.marca).filter(Boolean));
+  dl.innerHTML=[...set].sort().map(m=>'<option value="'+escH(m)+'">').join('');
+}
 function updFil(id,patch){
   if(!gateStudio('In modalità visualizzatore non puoi modificare il magazzino.'))return;
   filaments=filaments.map(f=>f.id===id?{...f,...patch}:f);setSS('saving');sbPatch('studio_filaments',id,patch).then(()=>setSS('saved')).catch(()=>setSS('saved'));renderFilaments(document.getElementById('content'));
@@ -817,15 +828,16 @@ function delFil(id){
 }
 function showAddFil(el){
   if(!gateStudio('In modalità visualizzatore non puoi aggiungere una bobina.'))return;
-  const form={colore:'',tipo:'PLA',grammiTotali:'1000',prezzoPagato:'',data:''};
+  const form={colore:'',marca:'',tipo:'PLA',grammiTotali:'1000',prezzoPagato:'',data:''};
   const c=card();c.appendChild(lbl('Nuova bobina'));
   const ni=inp('Colore','',v=>form.colore=v);ni.style.marginBottom='8px';c.appendChild(ni);
+  const mai=inp('Marca (es. SUNLU)','',v=>form.marca=v.trim());mai.setAttribute('list','marche-fil');mai.style.marginBottom='8px';c.appendChild(mai);
   c.appendChild(g2([inp('Tipo','PLA',v=>form.tipo=v),inp('Grammi totali','1000',v=>form.grammiTotali=v,'number')]));
   const pi=inp('Prezzo €','',v=>form.prezzoPagato=v,'number');pi.style.cssText='margin-top:8px;margin-bottom:8px';c.appendChild(pi);
   const di=inp('Data acquisto','',v=>form.data=v);di.style.marginBottom='8px';c.appendChild(di);
-  c.appendChild(g2([btn('Aggiungi',()=>{if(!form.colore)return;const id=Date.now();const id2=Date.now();const fil={id:id2,colore:form.colore,tipo:form.tipo,grammiTotali:parseFloat(form.grammiTotali)||1000,grammiResidui:parseFloat(form.grammiTotali)||1000,prezzoPagato:parseFloat(form.prezzoPagato)||0,data:form.data||todayIT()};filaments=[...filaments,fil];setSS('saving');sbPost('studio_filaments',fil).catch(e=>console.error('Fil insert:',e));
+  c.appendChild(g2([btn('Aggiungi',()=>{if(!form.colore)return;const id=Date.now();const id2=Date.now();const fil={id:id2,colore:form.colore,marca:form.marca,tipo:form.tipo,grammiTotali:parseFloat(form.grammiTotali)||1000,grammiResidui:parseFloat(form.grammiTotali)||1000,prezzoPagato:parseFloat(form.prezzoPagato)||0,data:form.data||todayIT()};filaments=[...filaments,fil];setSS('saving');sbPost('studio_filaments',fil).catch(e=>console.error('Fil insert:',e));
 // Se ha un prezzo, aggiunge automaticamente la spesa materiale
-if(fil.prezzoPagato>0){const exp={id:Date.now()+1,descrizione:fil.colore+' '+fil.grammiTotali+'g '+fil.tipo,sottotitolo:'',importo:String(fil.prezzoPagato),categoria:'materiale',data:fil.data||todayIT()};expenses=[...expenses,exp];sbPost('studio_expenses',exp).catch(e=>console.error('Exp insert:',e));}
+if(fil.prezzoPagato>0){const exp={id:Date.now()+1,descrizione:fil.colore+(fil.marca?' '+fil.marca:'')+' '+fil.grammiTotali+'g '+fil.tipo,sottotitolo:'',importo:String(fil.prezzoPagato),categoria:'materiale',data:fil.data||todayIT()};expenses=[...expenses,exp];sbPost('studio_expenses',exp).catch(e=>console.error('Exp insert:',e));}
 setSS('saved');renderFilaments(document.getElementById('content'));},'g',true),btn('Annulla',()=>renderFilaments(document.getElementById('content')),'gh',true)]));
   el.prepend(c);
 }
