@@ -1,4 +1,4 @@
--- PROPOSTA — NON APPLICATA. Da applicare dopo ST-4 e dopo l'ok di Gianluca.
+-- APPLICATA su Supabase il 17/12/2026. Registro, non eseguito automaticamente.
 -- ST-2 + cascate verso auth.users + vincolo mancante su studio_hardware_types.
 --
 -- 1) user_id obbligatorio con default auth.uid() (oggi 0 righe con user_id nullo: verificato).

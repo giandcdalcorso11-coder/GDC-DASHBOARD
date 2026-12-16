@@ -1,4 +1,4 @@
--- PROPOSTA — NON APPLICATA. ST-1: importi numerici e date, senza perdere nulla.
+-- APPLICATA su Supabase il 17/12/2026. Registro, non eseguito automaticamente.
 -- Approccio additivo: le colonne testo originali NON vengono toccate; si aggiungono colonne tipizzate
 -- più un trigger che le tiene allineate finché il frontend scrive ancora testo. Solo dopo che il frontend
 -- avrà migrato (e controllato) si potranno eliminare le vecchie colonne, con un'altra migrazione.

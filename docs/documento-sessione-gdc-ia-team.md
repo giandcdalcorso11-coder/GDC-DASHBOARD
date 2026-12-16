@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC IA TEAM
 
-**Versione:** 61
-**Ultimo aggiornamento:** 2026-12-17 00:10
+**Versione:** 62
+**Ultimo aggiornamento:** 2026-12-17 12:30
 
 ## Vision
 
@@ -450,6 +450,23 @@ Vincolo esplicito: nessun costo API a consumo aggiuntivo — si resta dentro l'a
 - [2026-11-24] **Forma delle card dell'hub**: su richiesta di Gianluca, rimosso il pallino con l'icona freccia da entrambe le card e sostituita la forma rettangolare con un'unica forma SVG (angoli sinistri arrotondati 20px come il resto dell'app, punta a destra **a tutta altezza** con angolo a 45° — lo stesso della vecchia freccia nel pallino rimosso, scelto per coerenza col resto della webapp dopo una verifica nel codice). Un primo tentativo con un piccolo triangolo CSS separato attaccato al bordo destro è stato **scartato da Gianluca**: lasciava un'interruzione visibile nel contorno dove iniziava la punta. Nella versione finale bordo e sfumatura decorativa fanno parte della stessa forma SVG (un unico `path`), quindi restano continui anche in hover. La card non occupa più spazio di prima (la punta "scava" nell'angolo destro invece di aggiungersi oltre il bordo originale), e il contenuto si restringe della stessa misura della punta restando centrato nello spazio utile rimasto — nessun bisogno di ricentrare la pagina.
 
 ## Storico sessioni
+
+### [2026-12-17 12:30] GDC STUDIO: applicati vincoli `user_id`/cascate RESTRICT e colonne tipizzate (ST-1/ST-2), revisione bozza sicurezza condivisa
+
+**Riepilogo:** Applicate le due migrazioni Studio approvate da Gianluca; riviste per Studio la bozza di sicurezza condivisa di IA TEAM (nessun impatto negativo).
+
+**Cosa è stato fatto:**
+- Migrazione `studio_vincoli_user_id`: `user_id` NOT NULL con default `auth.uid()` su 5 tabelle; FK verso `auth.users` da CASCADE a RESTRICT (eliminare l'admin non cancella più i dati Studio, verificato) + FK aggiunta a `studio_hardware_types`.
+- Migrazione `studio_tipi_dati`: colonne `prezzo_num`, `importo_num`, `pezzi_num`, `data_date`, `data_prec` (date parziali non forzate: giorno/mese/anno), trigger `trg_studio_sync` che le allinea al testo. Verificato: 0 prezzi/date non letti; insert/update da utente autenticato aggiornano le colonne. Le colonne testo originali restano e il frontend le usa ancora.
+- Revisione per IA TEAM della bozza `docs/proposte/2026-12-16_migrazione-sicurezza-condivisa.sql`: provata in transazione annullata sui 5 casi Studio, nessun impatto. Segnalato che `trigger_mbs_watcher()` resta eseguibile da qualunque utente loggato.
+
+**Decisioni prese:** la migrazione di partenza dello schema (tabelle create fuori dal repo) la fa la sessione IA TEAM; Studio le passa l'elenco delle tabelle `studio_*`.
+
+**File consegnati/modificati:** `supabase/migrations/20261217_studio_vincoli_user_id.sql`, `supabase/migrations/20261217_studio_tipi_dati.sql`.
+
+**Problemi aperti:** spostare il frontend Studio sulle colonne tipizzate e poi eliminare quelle testo (migrazione futura); messaggio d'errore leggibile se si elimina l'admin (coordinato con `admin-create-user`).
+
+---
 
 ### [2026-12-17 00:10] GDC STUDIO: controllo incrociato Supabase, salvataggi onesti nel frontend, policy RLS per ruoli (ST-4) applicate
 
