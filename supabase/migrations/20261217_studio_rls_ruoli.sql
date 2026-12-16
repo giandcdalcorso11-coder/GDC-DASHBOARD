@@ -1,4 +1,4 @@
--- PROPOSTA — NON APPLICATA. Da applicare solo dopo l'ok di Gianluca e il coordinamento con IA TEAM.
+-- APPLICATA su Supabase il 17/12/2026 (migrazione "studio_rls_ruoli"). Registro, non eseguito automaticamente.
 -- ST-4: policy RLS per le tabelle studio_* basate sui ruoli (profiles.studio_ruolo / is_admin),
 -- al posto della sola regola "auth.uid() = user_id" che oggi blocca ogni collaboratore.
 --
