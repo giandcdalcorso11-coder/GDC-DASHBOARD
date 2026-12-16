@@ -289,67 +289,6 @@ function tipoLabel(k){const t=allTipi().find(x=>x.key===k);return t?t.label:k;}
 function escH(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const SHW={ok:{label:"OK",color:"#4A7C59"},attenzione:{label:"Attenzione",color:"#8A6D3B"},sostituire:{label:"Da sost.",color:"#C41E5A"}};
 
-// ── SEED DATA ──
-const SEED_F=[
-  {id:1,colore:"Bianco (bundle b/n)",tipo:"PLA",grammiTotali:1000,grammiResidui:0,prezzoPagato:24,data:"30/04/2025"},
-  {id:2,colore:"Nero (bundle b/n)",tipo:"PLA",grammiTotali:1000,grammiResidui:0,prezzoPagato:24,data:"30/04/2025"},
-  {id:3,colore:"Rosa (bundle colorati)",tipo:"PLA",grammiTotali:250,grammiResidui:0,prezzoPagato:5.75,data:"15/07/2025"},
-  {id:4,colore:"Rosso (bundle colorati)",tipo:"PLA",grammiTotali:250,grammiResidui:0,prezzoPagato:5.75,data:"15/07/2025"},
-  {id:5,colore:"Blu (bundle colorati)",tipo:"PLA",grammiTotali:250,grammiResidui:0,prezzoPagato:5.75,data:"15/07/2025"},
-  {id:6,colore:"Bianco (bundle colorati)",tipo:"PLA",grammiTotali:250,grammiResidui:0,prezzoPagato:5.75,data:"15/07/2025"},
-  {id:7,colore:"Nero (bundle colorati)",tipo:"PLA",grammiTotali:250,grammiResidui:0,prezzoPagato:5.75,data:"15/07/2025"},
-  {id:8,colore:"Verde (bundle colorati)",tipo:"PLA",grammiTotali:250,grammiResidui:0,prezzoPagato:5.75,data:"15/07/2025"},
-  {id:9,colore:"Arancione (bundle colorati)",tipo:"PLA",grammiTotali:250,grammiResidui:0,prezzoPagato:5.75,data:"15/07/2025"},
-  {id:10,colore:"Giallo (bundle colorati)",tipo:"PLA",grammiTotali:250,grammiResidui:0,prezzoPagato:5.75,data:"15/07/2025"},
-  {id:11,colore:"Bianco",tipo:"PLA",grammiTotali:1000,grammiResidui:0,prezzoPagato:15,data:"24/10/2025"},
-  {id:12,colore:"Nero",tipo:"PLA",grammiTotali:1000,grammiResidui:0,prezzoPagato:18,data:"26/10/2025"},
-  {id:13,colore:"Blu",tipo:"PLA",grammiTotali:1000,grammiResidui:0,prezzoPagato:18,data:"29/10/2025"},
-  {id:14,colore:"Bianco Refill x4kg",tipo:"PLA",grammiTotali:4000,grammiResidui:0,prezzoPagato:56,data:"27/12/2025"},
-  {id:15,colore:"Verde Acqua",tipo:"PLA",grammiTotali:1000,grammiResidui:800,prezzoPagato:24,data:"08/03/2026"},
-  {id:16,colore:"Bianco Refill x4kg",tipo:"PLA",grammiTotali:4000,grammiResidui:3800,prezzoPagato:48.44,data:"15/03/2026"},
-  {id:17,colore:"Nero Refill x4kg",tipo:"PLA",grammiTotali:4000,grammiResidui:3800,prezzoPagato:48.44,data:"15/03/2026"},
-  {id:18,colore:"Arancione",tipo:"PLA",grammiTotali:1000,grammiResidui:800,prezzoPagato:12.11,data:"15/03/2026"},
-  {id:19,colore:"Rosso",tipo:"PLA",grammiTotali:250,grammiResidui:250,prezzoPagato:5.75,data:"15/07/2025"},
-  {id:20,colore:"Rosa",tipo:"PLA",grammiTotali:250,grammiResidui:50,prezzoPagato:5.75,data:"15/07/2025"},
-  {id:21,colore:"Giallo",tipo:"PLA",grammiTotali:250,grammiResidui:100,prezzoPagato:5.75,data:"15/07/2025"},
-  {id:22,colore:"Verde",tipo:"PLA",grammiTotali:250,grammiResidui:250,prezzoPagato:5.75,data:"15/07/2025"},
-  {id:23,colore:"Blu",tipo:"PLA",grammiTotali:1000,grammiResidui:800,prezzoPagato:18,data:"29/10/2025"},
-  {id:24,colore:"Blu (regalo)",tipo:"TPU",grammiTotali:500,grammiResidui:400,prezzoPagato:0,data:"2026"}
-];
-const SEED_O=[
-  {id:1,nome:"Statua Antei",sottotitolo:"",cliente:"Costantino",pezzi:"1",stato:"completato",prezzo:"50",pagato:true,data:"2025",bobinaUsage:[]},
-  {id:2,nome:"Portapenne Di Properzio",sottotitolo:"",cliente:"Francesco",pezzi:"1",stato:"completato",prezzo:"15",pagato:true,data:"2025",bobinaUsage:[]},
-  {id:3,nome:"Lampadario sistema solare",sottotitolo:"",cliente:"Toronho",pezzi:"1",stato:"completato",prezzo:"70",pagato:true,data:"2025",bobinaUsage:[]},
-  {id:4,nome:"Portachiavi 4 vele + braccia gatto",sottotitolo:"",cliente:"Manuel",pezzi:"",stato:"completato",prezzo:"45",pagato:false,data:"2026",bobinaUsage:[]},
-  {id:5,nome:"Mano portabottiglie",sottotitolo:"",cliente:"Catorina",pezzi:"1",stato:"completato",prezzo:"12",pagato:false,data:"2026",bobinaUsage:[]},
-  {id:6,nome:"Portachiavi Let's Beach",sottotitolo:"",cliente:"Cristiana",pezzi:"100",stato:"lavorazione",prezzo:"100",pagato:false,data:"04/2026",bobinaUsage:[]},
-  {id:7,nome:"Statuetta Antei baby",sottotitolo:"",cliente:"Costantino",pezzi:"1",stato:"possibilita",prezzo:"",pagato:false,data:"04/2026",bobinaUsage:[]},
-  {id:8,nome:"Funko Pop x5 family",sottotitolo:"",cliente:"Daniele Fisio",pezzi:"5",stato:"possibilita",prezzo:"",pagato:false,data:"04/2026",bobinaUsage:[]},
-  {id:9,nome:"Funko Pop bambini",sottotitolo:"",cliente:"Paolo Nicolai",pezzi:"",stato:"possibilita",prezzo:"",pagato:false,data:"04/2026",bobinaUsage:[]},
-  {id:10,nome:"Portachiavi NFC",sottotitolo:"",cliente:"Maurizio M.",pezzi:"",stato:"possibilita",prezzo:"",pagato:false,data:"04/2026",bobinaUsage:[]},
-  {id:11,nome:"Portachiavi NFC volume",sottotitolo:"",cliente:"Tommaso",pezzi:"",stato:"possibilita",prezzo:"",pagato:false,data:"04/2026",bobinaUsage:[]},
-  {id:12,nome:"Portachiavi Attivita Giovanile",sottotitolo:"Playaburg",cliente:"Coronzo Piazza",pezzi:"",stato:"possibilita",prezzo:"",pagato:false,data:"04/2026",bobinaUsage:[]}
-];
-const SEED_E=[
-  {id:1,descrizione:"Stampante Bambu Lab",sottotitolo:"A1 Combo",importo:"510.56",categoria:"attrezzatura",data:"30/04/2025"},
-  {id:2,descrizione:"Essiccatore",sottotitolo:"",importo:"45.00",categoria:"attrezzatura",data:"24/02/2026"},
-  {id:3,descrizione:"Telecamera Tapo",sottotitolo:"",importo:"23.00",categoria:"attrezzatura",data:"01/03/2026"},
-  {id:4,descrizione:"Sacchetti sottovuoto",sottotitolo:"",importo:"32.00",categoria:"attrezzatura",data:"17/03/2026"},
-  {id:5,descrizione:"Bundle Bianco+Nero",sottotitolo:"2x1kg PLA",importo:"48.00",categoria:"materiale",data:"30/04/2025"},
-  {id:6,descrizione:"Bundle Colorati x8",sottotitolo:"8x250g PLA",importo:"46.00",categoria:"materiale",data:"15/07/2025"},
-  {id:7,descrizione:"Bianco 1kg PLA",sottotitolo:"",importo:"15.00",categoria:"materiale",data:"24/10/2025"},
-  {id:8,descrizione:"Nero 1kg PLA",sottotitolo:"",importo:"18.00",categoria:"materiale",data:"26/10/2025"},
-  {id:9,descrizione:"Blu 1kg PLA",sottotitolo:"",importo:"18.00",categoria:"materiale",data:"29/10/2025"},
-  {id:10,descrizione:"Bianco Refill 4kg PLA",sottotitolo:"",importo:"56.00",categoria:"materiale",data:"27/12/2025"},
-  {id:11,descrizione:"Verde Acqua 1kg PLA",sottotitolo:"",importo:"24.00",categoria:"materiale",data:"08/03/2026"},
-  {id:12,descrizione:"Bundle Mar26",sottotitolo:"4kgB+4kgN+1kgA",importo:"109.00",categoria:"materiale",data:"15/03/2026"}
-];
-const SEED_HW=[
-  {id:1,nome:"Bambu Lab A1 Combo",tipo:"stampante",stato:"ok",note:"Stampante principale",data:"30/04/2025",x:0,y:0},
-  {id:2,nome:"Essiccatore",tipo:"accessorio",stato:"ok",note:"",data:"24/02/2026",x:-150,y:120},
-  {id:3,nome:"Telecamera Tapo",tipo:"accessorio",stato:"ok",note:"Monitoraggio remoto",data:"01/03/2026",x:150,y:120}
-];
-
 // ── STATE ──
 let _token=null,_userId=null;
 let filaments=[],orders=[],expenses=[],projects=[],hardware=[],hwTypes=[];
@@ -378,18 +317,19 @@ function countUpEl(el,target,prefix,dur,decimals){
 
 // ── SAVE STATUS ──
 let _toastTimer=null;
-function gdcToast(msg){
+function gdcToast(msg,ms){
   let t=document.getElementById('gdcToast');
   if(!t){t=document.createElement('div');t.id='gdcToast';t.className='gdc-toast';document.body.appendChild(t);}
   t.textContent=msg;
   t.classList.add('show');
   clearTimeout(_toastTimer);
-  _toastTimer=setTimeout(()=>t.classList.remove('show'),2000);
+  _toastTimer=setTimeout(()=>t.classList.remove('show'),ms||2000);
 }
-function setSS(s){
+function setSS(s,msg){
   const el=document.getElementById('save-btn');if(!el)return;
   const lb=document.getElementById('save-label');
   if(s==='saving'){el.style.color='var(--grigio-lt)';lb.textContent='Salvataggio…';}
+  else if(s==='error'){el.style.color='var(--life)';lb.textContent='Non salvato';gdcToast('⚠️ Non salvato: '+(msg||'errore del database'),6000);}
   else{el.style.color='var(--maker)';lb.textContent='Salvato';gdcToast('Salvato');}
 }
 
@@ -420,27 +360,72 @@ function gdcSessionExpired(){
 
 async function sbFetch(url,options){
   const res=await fetch(url,options);
-  if(res.status===401||res.status===403){ gdcSessionExpired(); throw new Error('session-expired'); }
+  if(res.status===401){ gdcSessionExpired(); throw new Error('session-expired'); }
+  if(res.status===403){
+    // 403 con codice 42501 = policy RLS che rifiuta l'operazione (ruolo insufficiente), NON sessione scaduta
+    let j=null;try{j=await res.clone().json();}catch(_e){}
+    if(j&&j.code==='42501') throw new Error('permesso negato dal database (il tuo ruolo non può modificare questi dati)');
+    gdcSessionExpired(); throw new Error('session-expired');
+  }
   return res;
 }
 
+async function dbErr(r){
+  let msg='errore '+r.status;
+  try{const j=await r.json();msg=(j&&(j.message||j.error_description||j.hint))||msg;}catch(_e){}
+  return new Error(msg);
+}
 async function sbGet(tbl){
   const r=await sbFetch(SB_URL+'/rest/v1/'+tbl+'?user_id=eq.'+_userId+'&select=*&order=id',{headers:sbH()});
-  const d=await r.json();return Array.isArray(d)?d:[];
+  if(!r.ok) throw await dbErr(r);
+  const d=await r.json();
+  if(!Array.isArray(d)) throw new Error('risposta non valida da '+tbl);
+  return d;
 }
-async function sbPatch(tbl,id,patch){
-  const body=toSnake({...patch,updated_at:new Date().toISOString()});
-  await sbFetch(SB_URL+'/rest/v1/'+tbl+'?id=eq.'+id+'&user_id=eq.'+_userId,{method:'PATCH',headers:{...sbH(),'Prefer':'return=minimal'},body:JSON.stringify(body)});
+/* Scritture: ogni chiamata aggiorna lo stato in alto. "Salvato" compare solo se il database ha davvero accettato
+   la modifica; altrimenti "Non salvato" con il messaggio reale e i dati vengono riletti dal database. */
+let _savePending=0,_saveFailed=false,_resyncT=null;
+function saveStart(){_savePending++;_saveFailed=false;setSS('saving');}
+function saveEnd(err){
+  _savePending=Math.max(0,_savePending-1);
+  if(err){
+    if(err.message==='session-expired')return;
+    console.error('Salvataggio fallito:',err);
+    if(!_saveFailed){_saveFailed=true;setSS('error',err.message);}
+    clearTimeout(_resyncT);
+    _resyncT=setTimeout(()=>{loadData().then(()=>{if(document.getElementById('content'))render();}).catch(()=>{});},700);
+  }else if(_savePending===0&&!_saveFailed){setSS('saved');}
 }
-async function sbPost(tbl,rows,upsert){
-  const isArr=Array.isArray(rows);
-  const data=isArr?rows.map(r=>({...toSnake(r),user_id:_userId,updated_at:new Date().toISOString()})):{...toSnake(rows),user_id:_userId,updated_at:new Date().toISOString()};
-  const prefer=upsert?'resolution=merge-duplicates,return=minimal':'return=minimal';
-  const r=await sbFetch(SB_URL+'/rest/v1/'+tbl,{method:'POST',headers:{...sbH(),'Prefer':prefer},body:JSON.stringify(data)});
-  if(!r.ok){const err=await r.text();console.error('sbPost error',tbl,r.status,err);throw new Error(err);}
+async function dbWrite(fn){
+  saveStart();
+  try{const r=await fn();saveEnd();return true;}
+  catch(e){saveEnd(e);return false;}
 }
-async function sbDel(tbl,id){
-  await sbFetch(SB_URL+'/rest/v1/'+tbl+'?id=eq.'+id+'&user_id=eq.'+_userId,{method:'DELETE',headers:sbH()});
+function sbPatch(tbl,id,patch){
+  return dbWrite(async()=>{
+    const body=toSnake({...patch,updated_at:new Date().toISOString()});
+    const r=await sbFetch(SB_URL+'/rest/v1/'+tbl+'?id=eq.'+id+'&user_id=eq.'+_userId,{method:'PATCH',headers:{...sbH(),'Prefer':'return=representation'},body:JSON.stringify(body)});
+    if(!r.ok) throw await dbErr(r);
+    const rows=await r.json();
+    if(!Array.isArray(rows)||!rows.length) throw new Error('nessuna riga aggiornata (permessi insufficienti o riga non trovata)');
+  });
+}
+function sbPost(tbl,rows,upsert){
+  return dbWrite(async()=>{
+    const isArr=Array.isArray(rows);
+    const data=isArr?rows.map(r=>({...toSnake(r),user_id:_userId,updated_at:new Date().toISOString()})):{...toSnake(rows),user_id:_userId,updated_at:new Date().toISOString()};
+    const prefer=upsert?'resolution=merge-duplicates,return=minimal':'return=minimal';
+    const r=await sbFetch(SB_URL+'/rest/v1/'+tbl,{method:'POST',headers:{...sbH(),'Prefer':prefer},body:JSON.stringify(data)});
+    if(!r.ok) throw await dbErr(r);
+  });
+}
+function sbDel(tbl,id){
+  return dbWrite(async()=>{
+    const r=await sbFetch(SB_URL+'/rest/v1/'+tbl+'?id=eq.'+id+'&user_id=eq.'+_userId,{method:'DELETE',headers:{...sbH(),'Prefer':'return=representation'}});
+    if(!r.ok) throw await dbErr(r);
+    const rows=await r.json();
+    if(!Array.isArray(rows)||!rows.length) throw new Error('nessuna riga eliminata (permessi insufficienti o riga non trovata)');
+  });
 }
 
 function toSnake(o){
@@ -459,17 +444,17 @@ async function loadData(){
       sbGet('studio_filaments'),sbGet('studio_orders'),
       sbGet('studio_expenses'),sbGet('studio_projects'),sbGet('studio_hardware')
     ]);
-    // NEVER auto-seed — only load what's in DB or use in-memory fallback
-    filaments = f.length ? f.map(fromRow) : SEED_F;
-    orders    = o.length ? o.map(fromRow) : SEED_O;
-    expenses  = e.length ? e.map(fromRow) : SEED_E;
-    hardware  = h.length ? h.map(fromRow) : SEED_HW;
-    projects  = p.length ? p.map(r=>({...(r.data||{}),id:r.id})) : [];
+    // Mai dati di esempio: si mostra solo ciò che il database restituisce (anche se è vuoto)
+    filaments = f.map(fromRow);
+    orders    = o.map(fromRow);
+    expenses  = e.map(fromRow);
+    hardware  = h.map(fromRow);
+    projects  = p.map(r=>({...(r.data||{}),id:r.id}));
     try{hwTypes=(await sbGet('studio_hardware_types')).map(r=>({id:r.id,nome:r.nome,emoji:r.emoji}));}catch(e2){if(e2.message==='session-expired')throw e2;hwTypes=[];}
   }catch(err){
+    // Nessun fallback: l'errore reale arriva al chiamante (init mostra il messaggio; il resync dopo un salvataggio fallito lo ignora)
     console.error('Load error',err);
-    if(err.message==='session-expired')return; // già in corso redirect al login, non sovrascrivere con i seed
-    filaments=SEED_F;orders=SEED_O;expenses=SEED_E;hardware=SEED_HW;projects=[];
+    throw err;
   }
 }
 
@@ -554,6 +539,7 @@ function gateEditableField(el,msg){
     switchTab('hardware');
   }catch(e){
     console.error('Studio init error:',e);
+    if(e.message==='session-expired')return;
     if(el) el.innerHTML='<div style="text-align:center;padding:60px;color:var(--life);font-size:14px;">Errore: '+e.message+'<br><br><button onclick="window.location.href=\'page_login_v6.html\'" style="padding:10px 20px;border-radius:10px;border:none;background:var(--sabbia);color:var(--nero);cursor:pointer;font-size:14px;font-family:\'Jost\',sans-serif;font-weight:700;">← Torna al login</button></div>';
   }
 })();
@@ -730,7 +716,7 @@ function saveProjCalc(){
   const id=calcEditId||Date.now();
   const proj={id,fields:{...calcFields},result:calcResult,nome:calcFields.projectName||'Progetto senza nome',data:todayIT()};
   if(calcEditId)projects=projects.map(p=>p.id===id?proj:p);else projects=[proj,...projects];
-  setSS('saving');sbPost('studio_projects',{id,data:proj}).then(()=>setSS('saved')).catch(()=>setSS('saved'));
+  sbPost('studio_projects',{id,data:proj});
   calcView='list';render();
 }
 function sendToOrders(){
@@ -738,7 +724,7 @@ function sendToOrders(){
   if(!calcResult)return;
   const o={id:Date.now(),nome:calcFields.projectName||'Stampa senza nome',sottotitolo:'',cliente:'',pezzi:calcFields.qty,stato:'lavorazione',prezzo:calcResult.prezzoConsigliato.toFixed(2),pagato:false,data:todayIT(),bobinaUsage:calcFields.bobinaUsage||[]};
   orders=[o,...orders];
-  setSS('saving');sbPost('studio_orders',o).then(()=>setSS('saved')).catch(()=>setSS('saved'));
+  sbPost('studio_orders',o);
   if(calcEditId){projects=projects.filter(p=>p.id!==calcEditId);sbDel('studio_projects',calcEditId);}
   calcView='list';render();
 }
@@ -820,7 +806,7 @@ function ensureMarcheList(){
 }
 function updFil(id,patch){
   if(!gateStudio('In modalità visualizzatore non puoi modificare il magazzino.'))return;
-  filaments=filaments.map(f=>f.id===id?{...f,...patch}:f);setSS('saving');sbPatch('studio_filaments',id,patch).then(()=>setSS('saved')).catch(()=>setSS('saved'));renderFilaments(document.getElementById('content'));
+  filaments=filaments.map(f=>f.id===id?{...f,...patch}:f);sbPatch('studio_filaments',id,patch);renderFilaments(document.getElementById('content'));
 }
 function delFil(id){
   if(!gateStudio('In modalità visualizzatore non puoi eliminare una bobina.'))return;
@@ -835,10 +821,10 @@ function showAddFil(el){
   c.appendChild(g2([inp('Tipo','PLA',v=>form.tipo=v),inp('Grammi totali','1000',v=>form.grammiTotali=v,'number')]));
   const pi=inp('Prezzo €','',v=>form.prezzoPagato=v,'number');pi.style.cssText='margin-top:8px;margin-bottom:8px';c.appendChild(pi);
   const di=inp('Data acquisto','',v=>form.data=v);di.style.marginBottom='8px';c.appendChild(di);
-  c.appendChild(g2([btn('Aggiungi',()=>{if(!form.colore)return;const id=Date.now();const id2=Date.now();const fil={id:id2,colore:form.colore,marca:form.marca,tipo:form.tipo,grammiTotali:parseFloat(form.grammiTotali)||1000,grammiResidui:parseFloat(form.grammiTotali)||1000,prezzoPagato:parseFloat(form.prezzoPagato)||0,data:form.data||todayIT()};filaments=[...filaments,fil];setSS('saving');sbPost('studio_filaments',fil).catch(e=>console.error('Fil insert:',e));
+  c.appendChild(g2([btn('Aggiungi',()=>{if(!form.colore)return;const id=Date.now();const id2=Date.now();const fil={id:id2,colore:form.colore,marca:form.marca,tipo:form.tipo,grammiTotali:parseFloat(form.grammiTotali)||1000,grammiResidui:parseFloat(form.grammiTotali)||1000,prezzoPagato:parseFloat(form.prezzoPagato)||0,data:form.data||todayIT()};filaments=[...filaments,fil];sbPost('studio_filaments',fil);
 // Se ha un prezzo, aggiunge automaticamente la spesa materiale
-if(fil.prezzoPagato>0){const exp={id:Date.now()+1,descrizione:fil.colore+(fil.marca?' '+fil.marca:'')+' '+fil.grammiTotali+'g '+fil.tipo,sottotitolo:'',importo:String(fil.prezzoPagato),categoria:'materiale',data:fil.data||todayIT()};expenses=[...expenses,exp];sbPost('studio_expenses',exp).catch(e=>console.error('Exp insert:',e));}
-setSS('saved');renderFilaments(document.getElementById('content'));},'g',true),btn('Annulla',()=>renderFilaments(document.getElementById('content')),'gh',true)]));
+if(fil.prezzoPagato>0){const exp={id:Date.now()+1,descrizione:fil.colore+(fil.marca?' '+fil.marca:'')+' '+fil.grammiTotali+'g '+fil.tipo,sottotitolo:'',importo:String(fil.prezzoPagato),categoria:'materiale',data:fil.data||todayIT()};expenses=[...expenses,exp];sbPost('studio_expenses',exp);}
+renderFilaments(document.getElementById('content'));},'g',true),btn('Annulla',()=>renderFilaments(document.getElementById('content')),'gh',true)]));
   el.prepend(c);
 }
 
@@ -902,7 +888,7 @@ function renderOrders(el){
 
 function updOrder(id,patch){
   if(!gateStudio('In modalità visualizzatore non puoi modificare gli ordini.'))return;
-  orders=orders.map(o=>o.id===id?{...o,...patch}:o);setSS('saving');sbPatch('studio_orders',id,patch).then(()=>setSS('saved')).catch(()=>setSS('saved'));renderOrders(document.getElementById('content'));
+  orders=orders.map(o=>o.id===id?{...o,...patch}:o);sbPatch('studio_orders',id,patch);renderOrders(document.getElementById('content'));
 }
 function delOrder(id){
   if(!gateStudio('In modalità visualizzatore non puoi eliminare un ordine.'))return;
@@ -934,8 +920,8 @@ function showAddOrder(el){
     btn('Aggiungi',()=>{
       if(!form.nome)return;
       const o={id:Date.now(),nome:form.nome,sottotitolo:form.sottotitolo,cliente:form.cliente,pezzi:String(form.pezzi||''),stato:form.stato,prezzo:String(form.prezzo||''),pagato:false,data:todayIT(),bobinaUsage:[]};
-      orders=[o,...orders];setSS('saving');
-      sbPost('studio_orders',o).then(()=>setSS('saved')).catch(e=>{console.error('Order insert error:',e);setSS('saved');});
+      orders=[o,...orders];
+      sbPost('studio_orders',o);
       renderOrders(document.getElementById('content'));
     },'g',true),
     btn('Annulla',()=>renderOrders(document.getElementById('content')),'gh',true)
@@ -1034,7 +1020,7 @@ function showAddExp(el,cat){
   const c=card();c.appendChild(lbl('Nuova spesa'));
   [['Titolo','descrizione'],['Sottotitolo','sottotitolo']].forEach(([ph,k])=>{const i=inp(ph,'',v=>form[k]=v);i.style.marginBottom='8px';c.appendChild(i);});
   const gg=g2([inp('Importo €','',v=>form.importo=v,'number'),inp('Data','',v=>form.data=v)]);gg.style.marginBottom='8px';c.appendChild(gg);
-  c.appendChild(g2([btn('Salva',()=>{if(!form.descrizione)return;const e={id:Date.now(),...form};expenses=[...expenses,e];setSS('saving');sbPost('studio_expenses',e).then(()=>setSS('saved')).catch(()=>setSS('saved'));finDetail=cat;renderFinance(document.getElementById('content'));},'g',true),btn('Annulla',()=>{finDetail=cat;renderFinance(document.getElementById('content'));},'gh',true)]));
+  c.appendChild(g2([btn('Salva',()=>{if(!form.descrizione)return;const e={id:Date.now(),...form};expenses=[...expenses,e];sbPost('studio_expenses',e);finDetail=cat;renderFinance(document.getElementById('content'));},'g',true),btn('Annulla',()=>{finDetail=cat;renderFinance(document.getElementById('content'));},'gh',true)]));
   el.prepend(c);
 }
 
@@ -1083,7 +1069,7 @@ function pickTipo(current,onPick,allowPrinter){
     box.appendChild(g2([btn('Crea e usa',()=>{
       nome=nome.trim();if(!nome||!emoji)return;
       const t={id:Date.now(),nome,emoji};hwTypes=[...hwTypes,t];
-      setSS('saving');sbPost('studio_hardware_types',t,true).then(()=>setSS('saved')).catch(()=>setSS('saved'));
+      sbPost('studio_hardware_types',t,true);
       close();onPick('c_'+t.id);
     },'g',true),btn('Chiudi',close,'gh',true)]));
   });
@@ -1173,7 +1159,7 @@ function renderHardware(el){
 }
 
 // Salva l'intera riga (upsert): funziona anche per i componenti "seed" non ancora presenti su DB
-function saveHW(row){setSS('saving');sbPost('studio_hardware',row,true).then(()=>setSS('saved')).catch(()=>setSS('saved'));}
+function saveHW(row){sbPost('studio_hardware',row,true);}
 function saveHWPos(h){saveHW(h);}
 function updHW(id,k,v){
   if(!gateStudio('In modalità visualizzatore non puoi modificare i componenti.'))return;
