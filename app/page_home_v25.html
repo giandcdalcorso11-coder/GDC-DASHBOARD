@@ -792,7 +792,8 @@ async function togglePushNotifications() {
         endpoint: subJson.endpoint,
         p256dh: subJson.keys.p256dh,
         auth: subJson.keys.auth,
-        device_label: guessDeviceLabel()
+        device_label: guessDeviceLabel(),
+        user_id: sessionStorage.getItem('gdc_uid')
       })
     });
 

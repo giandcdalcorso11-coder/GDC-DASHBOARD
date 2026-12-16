@@ -570,7 +570,7 @@ async function activateThisDevice(){
     const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)});
     const subJson=sub.toJSON();
     await sbFetch(SUPA_URL+'/rest/v1/push_subscriptions',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'resolution=merge-duplicates'},
-      body:JSON.stringify({endpoint:subJson.endpoint,p256dh:subJson.keys.p256dh,auth:subJson.keys.auth,device_label:guessDeviceLabel()})});
+      body:JSON.stringify({endpoint:subJson.endpoint,p256dh:subJson.keys.p256dh,auth:subJson.keys.auth,device_label:guessDeviceLabel(),user_id:sessionStorage.getItem('gdc_uid')})});
   }catch(e){
     console.error('Errore attivazione notifiche:',e);
     alert('Errore durante l\'attivazione delle notifiche: '+(e&&e.message?e.message:e));
