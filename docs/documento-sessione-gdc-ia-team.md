@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC IA TEAM
 
-**Versione:** 58
-**Ultimo aggiornamento:** 2026-12-03 22:10
+**Versione:** 59
+**Ultimo aggiornamento:** 2026-12-03 22:21
 
 ## Vision
 
@@ -102,6 +102,7 @@ Vincolo esplicito: nessun costo API a consumo aggiuntivo — si resta dentro l'a
 
 **Note (cronologia dello step):**
 - [2026-11-14] Creato lo schema Supabase (tabelle `posts` e `categoria_secondaria_vocabolario`, migrazione applicata e registrata in `supabase/migrations/`). Estesa `a1_monthly.py` con `sync_posts_to_supabase()`: scrive su Supabase solo i post ORIGINALE non-serie, senza includere le colonne categoria nel payload per non sovrascrivere mai una scelta già fatta da Gianluca in un rerun del mese (verificato con un test diretto sul database prima di fidarsi della logica). Costruita la pagina `app/agenti/a1-analytics/categorizza.html` (primaria a 4 bottoni, secondaria a tendina che cresce con testo libero, episodi di serie esclusi perché già automatici) e collegata da una nuova card in `page_agent_a1_v1.html` con conteggio dinamico "N post da categorizzare". Verificati sintassi JS/Python e tutti i link del repo (53 controllati, 0 rotti) prima del push.
+- [2026-12-03] **Bug: un mese fatto solo di episodi serie spariva dalla pagina invece di dire "niente da fare".** Sintomo: dopo il run di A1 su Novembre (5/5 post erano la serie "Capiamo la Sabbia", nessuno da categorizzare), `categorizza.html` non mostrava nessuna sezione per Novembre — sembrava ferma a Ottobre. Causa: `groupByMese()` esclude gli episodi di serie prima di decidere quali mesi elencare; se un mese ne è fatto per intero, il gruppo risulta vuoto e il mese non compare affatto. Fix: nuova `allMesiInOrder()` elenca tutti i mesi presenti in `posts` (serie inclusa); un mese senza nulla da categorizzare ora mostra un badge esplicito "✓ nessun post da categorizzare" invece di essere omesso.
 
 ### Step 5 — Schema Supabase + pagine HTML (dashboard A2, calendari A3/A4)
 
@@ -164,7 +165,7 @@ Vincolo esplicito: nessun costo API a consumo aggiuntivo — si resta dentro l'a
 
 ### Step 6 — Riorganizzazione cartelle GitHub + pulizia grafica/organizzazione
 
-**Stato:** in corso — riorganizzazione cartelle completata per le pagine a basso rischio (nota 13/11); la pulizia grafica/UX, inizialmente rimandata a fine pipeline, è stata **anticipata su richiesta di Gianluca il 16/11** (prima passata: redesign home page — vedi nota sotto). Lo Step 8 non ha ancora avuto una prova reale completa, lo Step 9 non è iniziato: la pulizia grafica procede comunque in parallelo, non più strettamente "per ultima".
+**Stato:** in corso — riorganizzazione cartelle completata per le pagine a basso rischio (nota 13/11); la pulizia grafica/UX, inizialmente rimandata a fine pipeline, è stata **anticipata su richiesta di Gianluca il 16/11** (prima passata: redesign home page — vedi nota sotto). La pulizia grafica procede comunque in parallelo, non più strettamente "per ultima" (nota: la clausola "Step 8 non ancora provato/Step 9 non iniziato" qui sopra era vera solo al 16/11 — entrambi completati da tempo, vedi i rispettivi step).
 
 **Obiettivo:** la struttura del repo (oggi completamente piatta) rispecchia quella già ordinata di Drive, per agente.
 
@@ -199,6 +200,7 @@ Vincolo esplicito: nessun costo API a consumo aggiuntivo — si resta dentro l'a
   **Verifiche fatte:** sintassi JS di `page_home_v25.html` e `carica_mbs.html` (`node --check`); controllo automatico di tutti i link locali del repo (33 link, 0 rotti) dopo le modifiche; bucket e policy Supabase confermati con query diretta.
 
   **Residuo noto, non toccato in questo giro:** `MSGS.A2/A3/A4`, `PROJ`, `DRIVE`, `FILE_CUR`, `FILE_FMT` in `page_home_v25.html` sono rimasti nel codice ma non sono più referenziati da nessun pulsante della home (dead code) — restano usati da A5/A6/A7 (fuori perimetro, non toccati) per la parte `MSGS`. Pulizia completa rimandata a quando si affronta per intero la tab "percorso singolo agente" nelle pagine di A2/A3/A4.
+- [2026-12-03] **Trigger diretto per il CSV MBS, invece del solo cron.** Trovato che `a1_mbs_watcher.yml` (cron ogni 30 min, giorno 2-10) aveva smesso di essere schedulato da GitHub per 19+ ore (nessun errore di codice, solo scheduler inaffidabile — stessa classe di problema già annotata allo Step 2). Aggiunta la funzione Postgres `trigger_mbs_watcher()` (pg_net + PAT da Vault, stesso pattern di `submit_github_pat_healthcheck`), chiamata via RPC da `carica_mbs.html` subito dopo un upload riuscito: il controllo parte all'istante invece di aspettare il cron, che resta attivo solo come rete di sicurezza ridotta (da ogni 30 min a 2 volte/giorno). Verificato lanciando il watcher a mano (CSV trovato, A1 Monthly ri-dispacciato, 2 repost recuperati) e poi testando la nuova RPC via SQL diretto. Rimossa nella stessa occasione l'email di notifica MBS da `a1_monthly.py` (duplicava la push già esistente e falliva comunque da tempo con `invalid_scope` sul refresh token Gmail) — dettagli completi nella voce di Storico sessioni del 2026-12-03.
 
 ### Step 7 — Trasporto dati storici da Drive
 
@@ -260,6 +262,7 @@ Vincolo esplicito: nessun costo API a consumo aggiuntivo — si resta dentro l'a
 - [2026-11-13] Deciso: si riusa `user_settings` — confermato da Gianluca insieme alle altre risposte di default di questa sessione.
 - [2026-11-17] Mockup iterato (struttura tab, poi dettaglio notifiche con master+sottomenù granulare, poi correzione pillola "Home" per coerenza con lo stile reale) e poi implementato nella pagina reale `app/page_settings_v1.html` con le 5 tab (Notifiche, Dispositivi, Automazioni, Aspetto, Account), tutte con dati reali tranne il collegamento lato script. Aggiunto un pulsante a icona (ingranaggio) sulla home come punto di accesso. Rimane da fare: far leggere le preferenze agli script che inviano le push (oggi salvate ma ignorate) e costruire il nuovo cron per le notifiche A2/A3/A4.
 - [2026-11-17, più tardi] **Step chiuso.** `a1_monthly.py`, `a7_followup.py`, `pipeline_notify.py` e `notify_failures.py` ora leggono `user_settings` (master + chiave specifica per ciascuna notifica) prima di ogni `webpush`, fail-open se la riga manca o la lettura fallisce. Costruito `scripts/a2a3a4_watcher.py` (cron orario, stesso principio di `pipeline_watcher.py`): confronta `agent_states.updated_at` con una nuova colonna di guardia `agent_states.last_notified_at` per A2/A3/A4 (che girano in sessione Claude Code, non via script — nessun evento su cui agganciarsi diversamente) e manda la push al primo completamento non ancora notificato. Verificato con due run reali su GitHub Actions: un run "pulito" (nessun output, corretto — i completamenti preesistenti erano stati marcati come già notificati in migrazione) e un run con un completamento simulato (disattivando temporaneamente `master` per non mandare una push fuorviante a Gianluca) che ha mostrato nei log esattamente il rilevamento + lo skip per preferenza disattivata attesi. Stato del database ripristinato dopo il test.
+- [2026-12-03] **Nessuna push arrivata dopo il primo ciclo A2→A3→A4 reale (vedi Step 8) — causa trovata e rafforzato il meccanismo.** `agent_states` risultava scritto correttamente (`stato='done'` su a2/a3/a4, orario reale) ma `a2a3a4_watcher.yml` (cron orario) non girava dalle 5:07 del mattino — stesso tipo di scheduler GitHub inaffidabile già visto lo stesso giorno sull'MBS watcher (vedi Step 6), non un problema dei dati. Lanciato il watcher a mano (3 push partite correttamente; un dispositivo, "PC Windows", ha una subscription non valida, segnalato ma non bloccante). Per il futuro, aggiunto un **trigger Postgres diretto**: `notify_agent_done()` su `agent_states` (AFTER UPDATE) ridispaccia subito `a2a3a4_watcher.yml` quando una riga a2/a3/a4 passa a `stato='done'` (anche in un rerun con `updated_at` più recente) — il cron orario resta solo come rete di sicurezza. Più robusto della soluzione usata per l'MBS perché non dipende da un'azione client-side: scatta su qualunque scrittura della riga, da qualunque sessione la esegua.
 
 ### Step 10 — Audit e miglioramento Team Commerciale (A5-A7)
 
@@ -447,6 +450,48 @@ Vincolo esplicito: nessun costo API a consumo aggiuntivo — si resta dentro l'a
 - [2026-11-24] **Forma delle card dell'hub**: su richiesta di Gianluca, rimosso il pallino con l'icona freccia da entrambe le card e sostituita la forma rettangolare con un'unica forma SVG (angoli sinistri arrotondati 20px come il resto dell'app, punta a destra **a tutta altezza** con angolo a 45° — lo stesso della vecchia freccia nel pallino rimosso, scelto per coerenza col resto della webapp dopo una verifica nel codice). Un primo tentativo con un piccolo triangolo CSS separato attaccato al bordo destro è stato **scartato da Gianluca**: lasciava un'interruzione visibile nel contorno dove iniziava la punta. Nella versione finale bordo e sfumatura decorativa fanno parte della stessa forma SVG (un unico `path`), quindi restano continui anche in hover. La card non occupa più spazio di prima (la punta "scava" nell'angolo destro invece di aggiungersi oltre il bordo originale), e il contenuto si restringe della stessa misura della punta restando centrato nello spazio utile rimasto — nessun bisogno di ricentrare la pagina.
 
 ## Storico sessioni
+
+### [2026-12-03 22:21] Trigger diretti per MBS watcher e notifiche A2/A3/A4 (scheduler GitHub inaffidabile), fix pagina categorizzazione, rimossa email ridondante
+
+**Riepilogo:** Nello stesso pomeriggio/sera del primo ciclo A2→A3→A4 (vedi voce delle 22:10 qui sotto, scritta da quella sessione dedicata), questa sessione ha trovato e risolto due episodi dello stesso problema di fondo — workflow GitHub a cron frequente che smettono di scattare per ore senza alcun errore — sostituendo il polling con trigger diretti lato database/webapp; corretto anche un bug della pagina di categorizzazione che nascondeva un mese invece di segnalarlo.
+
+**Cosa è stato fatto:**
+
+**Bug: CSV MBS caricato ma non processato in automatico**
+- **Sintomo:** Gianluca ha caricato il CSV repost di Novembre su `carica_mbs.html`, ma `a1_mbs_watcher.py` (cron ogni 30 minuti, giorno 2-10 del mese) non lo rilevava.
+- **Causa:** nessun errore di codice — il workflow "A1 MBS Watcher" aveva smesso di essere schedulato da GitHub Actions dalle 21:05 del 2/12 in poi (19+ ore di silenzio), stessa classe di inaffidabilità già annotata allo Step 2 (nota 12/11: "i workflow con cron frequente girano in realtà ogni 7-9 ore").
+- **Fix applicato:** creata la funzione Postgres `trigger_mbs_watcher()` (pg_net + PAT da Vault, stesso pattern di `submit_github_pat_healthcheck`), chiamata via RPC da `carica_mbs.html` subito dopo un upload riuscito — il controllo parte all'istante invece di aspettare il cron, ridotto a rete di sicurezza (da ogni 30 min a 2 volte/giorno, 8:00/20:00). Verificato lanciando il watcher a mano (CSV trovato, A1 Monthly ri-dispacciato, 2 repost recuperati) e poi testando la nuova RPC via SQL diretto (GitHub risponde 204).
+
+**Bug: nessuna notifica push per A2, A3, A4 nonostante il ciclo completato con successo**
+- **Sintomo:** dopo il primo ciclo editoriale reale, nessuna delle 3 push attese è arrivata.
+- **Causa:** stesso problema del punto sopra, su un workflow diverso — "A2/A3/A4 Watcher" (cron orario) non girava dalle 5:07 del mattino. `agent_states` risultava comunque scritto correttamente (`stato='done'` su tutti e tre, orario reale) — non un problema dei dati, solo dello scheduler.
+- **Fix applicato:** lanciato il watcher a mano (3 push partite; un dispositivo, "PC Windows", ha una subscription non valida, segnalato ma non bloccante). Aggiunto poi un **trigger Postgres diretto**: `notify_agent_done()` su `agent_states` (AFTER UPDATE) ridispaccia subito lo stesso workflow quando una riga a2/a3/a4 passa a `stato='done'`, invece di aspettare il cron orario (resta come rete di sicurezza) — più robusto della soluzione MBS perché non dipende da un'azione client-side: scatta su qualunque scrittura della riga, da qualunque sessione.
+
+**Pulizia collegata: rimossa l'email di notifica MBS da `a1_monthly.py`**
+Le due email "MBS mancante"/"MBS recuperato" duplicavano una push già esistente (stessa informazione, stesso momento) e fallivano comunque da tempo con `invalid_scope` (refresh token Gmail autorizzato solo per `gmail.compose`, lo script chiedeva `gmail.send`) — rimosse insieme a `get_gmail_service()`/`send_email()` e alle variabili `GMAIL_*` non più usate nel workflow `a1_monthly.yml`. Confermato con Gianluca che la sola push è sufficiente.
+
+**Bug: pagina di categorizzazione nasconde un mese invece di dire "niente da fare"**
+- **Sintomo:** dopo il run di A1 su Novembre, `categorizza.html` non mostrava nessuna sezione per il mese nuovo — sembrava ferma a Ottobre.
+- **Causa:** `groupByMese()` esclude gli episodi della serie "Capiamo la Sabbia" prima di decidere quali mesi elencare; Novembre 2026 era fatto **solo** di episodi di serie (5/5), quindi il gruppo risultava vuoto e il mese spariva del tutto invece di comparire come "fatto".
+- **Fix applicato:** nuova `allMesiInOrder()` elenca tutti i mesi presenti in `posts` (serie inclusa); un mese senza nulla da categorizzare ora mostra un badge esplicito "✓ nessun post da categorizzare" con una nota sul numero di episodi serie trovati, invece di essere omesso.
+
+**Decisioni prese:**
+- Contesto: Gianluca ha chiesto se poter dare "concessione a tutto" alla sessione Claude Code dedicata per evitare i popup di conferma SQL ripetuti durante il ciclo A2→A3→A4.
+  Decisione: nessuna modifica fatta da questa sessione (nessuno strumento qui per cambiare la permission mode di un'altra sessione) — consigliato di usare, se disponibile, l'opzione "non chiedere più per questo strumento" nel popup stesso (mirata, mantiene un minimo di controllo sulle altre azioni), riservando il bypass totale dei permessi alla consapevolezza che quella sessione scrive dati reali su Supabase senza supervisione in tempo reale.
+- Contesto: come distinguere un workflow GitHub "bloccato" per bug di codice da uno bloccato per scheduling della piattaforma.
+  Decisione: verificare sempre prima lo storico run (`gh api .../actions/workflows/.../runs`) cercando un salto di molte ore rispetto alla cadenza attesa, senza errori/eccezioni nei log — se il codice è pulito e il problema è di frequenza di esecuzione, la soluzione è un trigger diretto (DB o client) col cron ridotto a rete di sicurezza, non un debug del codice applicativo.
+
+**File consegnati/modificati:**
+- `app/agenti/a1-analytics/carica_mbs.html` (chiamata alla RPC dopo upload, testo aggiornato)
+- `scripts/a1_monthly.py` (rimossa email MBS, rimossi `get_gmail_service`/`send_email`, import/costanti inutilizzati)
+- `.github/workflows/a1_monthly.yml` (rimosse variabili `GMAIL_*`)
+- `.github/workflows/a1_mbs_watcher.yml` (cron ridotto da ogni 30 min a 2 volte/giorno)
+- `app/agenti/a1-analytics/categorizza.html` (fix mesi senza post da categorizzare)
+- Supabase: funzione `trigger_mbs_watcher()` + grant `authenticated`; funzione+trigger `notify_agent_done()`/`trg_notify_agent_done` su `agent_states`; `supabase/migrations/20261203_add_notify_agent_done_trigger.sql`
+
+**Impatto su Vision/Pipeline:** nessun cambio di stato per gli step esistenti (Step 4/6/9 restano come erano) — rafforza l'affidabilità di meccanismi già chiusi; note di dettaglio aggiunte a ciascuno dei tre step.
+
+---
 
 ### [2026-12-03 22:10] Primo ciclo editoriale reale dalla sessione Claude Code dedicata (Step 8) — A2→A3→A4 su Novembre/Dicembre 2026
 
