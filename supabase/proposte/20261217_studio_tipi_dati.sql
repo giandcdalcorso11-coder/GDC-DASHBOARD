@@ -30,6 +30,11 @@ language sql immutable set search_path = public as $$
               then btrim(replace(t, ',', '.'))::numeric(10,2) end
 $$;
 
+-- Esecuzione esplicita (dopo l'eventuale ALTER DEFAULT PRIVILEGES di IA TEAM le nuove funzioni non nascono più aperte):
+-- le due funzioni di parsing sono chiamate dal trigger con i privilegi di chi scrive (authenticated).
+grant execute on function public.studio_parse_data(text) to authenticated, service_role;
+grant execute on function public.studio_parse_num(text) to authenticated, service_role;
+
 alter table public.studio_orders
   add column prezzo_num numeric(10,2), add column pezzi_num integer,
   add column data_date date, add column data_prec text check (data_prec in ('giorno','mese','anno'));
