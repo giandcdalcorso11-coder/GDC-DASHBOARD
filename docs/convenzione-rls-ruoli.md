@@ -1,6 +1,6 @@
 # Convenzione RLS basata sui ruoli (Studio → riusabile da IA TEAM)
 
-Stato: **proposta**, non ancora applicata. Implementazione di riferimento: `supabase/proposte/20261217_studio_rls_ruoli.sql`.
+Stato: **applicata su Studio il 17/12/2026** (`supabase/migrations/20261217_studio_rls_ruoli.sql`); verificata sul database reale con i 5 casi.
 
 ## 1. Come funziona `current_user_role(area text)`
 Funzione `SECURITY DEFINER`, `search_path=public`, legge `public.profiles` per `auth.uid()`:

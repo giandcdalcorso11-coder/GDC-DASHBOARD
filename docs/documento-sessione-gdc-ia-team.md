@@ -1,7 +1,7 @@
 # Documento di Sessione — GDC IA TEAM
 
-**Versione:** 60
-**Ultimo aggiornamento:** 2026-12-16 22:54
+**Versione:** 61
+**Ultimo aggiornamento:** 2026-12-17 00:10
 
 ## Vision
 
@@ -450,6 +450,28 @@ Vincolo esplicito: nessun costo API a consumo aggiuntivo — si resta dentro l'a
 - [2026-11-24] **Forma delle card dell'hub**: su richiesta di Gianluca, rimosso il pallino con l'icona freccia da entrambe le card e sostituita la forma rettangolare con un'unica forma SVG (angoli sinistri arrotondati 20px come il resto dell'app, punta a destra **a tutta altezza** con angolo a 45° — lo stesso della vecchia freccia nel pallino rimosso, scelto per coerenza col resto della webapp dopo una verifica nel codice). Un primo tentativo con un piccolo triangolo CSS separato attaccato al bordo destro è stato **scartato da Gianluca**: lasciava un'interruzione visibile nel contorno dove iniziava la punta. Nella versione finale bordo e sfumatura decorativa fanno parte della stessa forma SVG (un unico `path`), quindi restano continui anche in hover. La card non occupa più spazio di prima (la punta "scava" nell'angolo destro invece di aggiungersi oltre il bordo originale), e il contenuto si restringe della stessa misura della punta restando centrato nello spazio utile rimasto — nessun bisogno di ricentrare la pagina.
 
 ## Storico sessioni
+
+### [2026-12-17 00:10] GDC STUDIO: controllo incrociato Supabase, salvataggi onesti nel frontend, policy RLS per ruoli (ST-4) applicate
+
+**Riepilogo:** Dopo l'analisi incrociata del database, il frontend Studio non mostra più dati di esempio né "Salvato" falsi, e le tabelle `studio_*` hanno ora policy basate su `current_user_role('studio')` (prima un collaboratore vedeva 0 righe).
+
+**Cosa è stato fatto:**
+- **Bug: collaboratore Studio senza dati e con salvataggi finti**
+  **Sintomo:** un collaboratore (osservatore/operatore) vedeva dati di esempio e "Salvato" anche se il database rifiutava le scritture.
+  **Causa:** policy RLS solo `auth.uid() = user_id` (i dati sono dell'admin) più fallback ai `SEED_*` su lista vuota e `sbPost` che non controllava l'esito.
+  **Fix applicato:** frontend: niente seed, errori reali, "Salvato" solo se il database accetta (UPDATE/DELETE con `return=representation`; 403+`42501` non è più "sessione scaduta"). Database: migrazione `20261217_studio_rls_ruoli.sql` (lettura osservatore/operatore, scrittura operatore, admin = operatore, `TO authenticated`, `user_id` in scrittura = admin, rimosse le 21 vecchie policy). Verificato sul database reale con 5 casi (admin, operatore, osservatore, nessuno, anonimo).
+- Convenzione riusabile da IA TEAM documentata in `docs/convenzione-rls-ruoli.md`.
+- Preparate (NON applicate) in `supabase/proposte/`: vincoli `user_id` NOT NULL + cascate `RESTRICT` verso `auth.users` (l'eliminazione dell'admin non cancellerebbe i dati Studio) + vincolo mancante su `studio_hardware_types`; tipi dati ST-1 con colonne nuove e date parziali non forzate (`data_prec`).
+
+**Decisioni prese:**
+- ST-3 (id da `Date.now()`) lasciato com'è; ST-5 (coerenza magazzino) e ST-6 (`studio_projects`) chiusi come falsi allarmi.
+- La migrazione di partenza dello schema (tabelle create fuori dal repo) la farà una sola sessione, da indicare.
+
+**File consegnati/modificati:** `gdc_studio.html`; `supabase/migrations/20261217_studio_rls_ruoli.sql`; `supabase/proposte/20261217_studio_vincoli_user_id.sql`; `supabase/proposte/20261217_studio_tipi_dati.sql`; `docs/convenzione-rls-ruoli.md`.
+
+**Problemi aperti:** applicare vincoli/cascate e tipi dati (ST-1/ST-2); `profiles` leggibile da `anon` e `trigger_mbs_watcher()` eseguibile da `anon` (condivisi con IA TEAM); eliminare a mano le 3 Edge Function thumbnail.
+
+---
 
 ### [2026-12-16 22:54] Restyling GDC STUDIO: menù a linguetta, pagina Macchina, campo Marca bobine, pulizia Supabase
 
