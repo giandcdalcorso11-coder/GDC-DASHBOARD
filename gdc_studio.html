@@ -573,7 +573,17 @@ function moveIndFor(key,indId,prefix){
     ind.style.left=l+'px';ind.style.width=w+'px';
   },d1*1000*.75);
 }
-function moveNavInd(){moveIndFor('d','nav-ind','nb-');moveIndFor('m','nav-ind-m','mnb-');}
+// Su telefono, se la voce attiva è la prima o l'ultima tocca il bordo dello schermo: lì l'angolo della pagina diventa
+// squadrato (e l'angolo esterno della linguetta pure), altrimenti resterebbe un taglio tra linguetta e pagina.
+function edgeFix(){
+  const sheet=document.querySelector('.sheet'),ind=document.getElementById('nav-ind-m'),b=document.getElementById('mnb-'+curTab),box=document.getElementById('mobile-tabs');
+  if(!sheet)return;
+  const mob=!!(b&&box&&b.offsetWidth);
+  const first=mob&&b.offsetLeft<=1,last=mob&&(b.offsetLeft+b.offsetWidth)>=box.clientWidth-1;
+  sheet.style.borderTopLeftRadius=first?'0':'';sheet.style.borderTopRightRadius=last?'0':'';
+  if(ind){ind.style.borderTopLeftRadius=first?'0':'';ind.style.borderTopRightRadius=last?'0':'';}
+}
+function moveNavInd(){moveIndFor('d','nav-ind','nb-');moveIndFor('m','nav-ind-m','mnb-');edgeFix();}
 function resetNavInd(){_navPos={};moveNavInd();}
 window.addEventListener('resize',resetNavInd);
 window.addEventListener('orientationchange',()=>setTimeout(resetNavInd,200));
