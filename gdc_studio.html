@@ -39,8 +39,13 @@ input,textarea,button{font-family:inherit;}
   .topbar{padding:8px 12px;height:48px;}
   #desktop-nav{display:none!important;}
   #mobile-nav-bar{display:block!important;position:sticky;top:48px;z-index:99;}
-  #mobile-tabs .ntab{flex:1;font-size:11px;padding:8px 4px;white-space:nowrap;border-radius:0;border:none;border-bottom:2px solid transparent;justify-content:center;flex-direction:column;gap:2px;}
-  #mobile-tabs .ntab.on{background:var(--carta);border-bottom:2px solid var(--sabbia);color:var(--nero);}
+  #mobile-nav-bar{border-bottom:none!important;overflow-x:clip;}
+  #mobile-tabs{position:relative;}
+  #mobile-tabs .ntab{position:relative;z-index:2;flex:1;font-size:11px;padding:10px 2px;margin-top:6px;white-space:nowrap;border-radius:12px 12px 0 0;border:none;background:transparent;justify-content:center;flex-direction:column;gap:2px;transition:color .2s;}
+  #mobile-tabs .ntab:hover{background:transparent;}
+  #mobile-tabs .ntab.on{background:transparent;}
+  #mobile-tabs .nav-ind{top:6px;border-radius:12px 12px 0 0;}
+  .sheet{min-height:calc(100vh - 96px);}
   #mobile-tabs .ntab-icon{font-size:16px;}
   .content{padding:12px;}
   .topbar-left{min-width:0;gap:8px;}
@@ -70,14 +75,17 @@ input,textarea,button{font-family:inherit;}
   .nav-tabs{position:relative;align-self:stretch;gap:0;align-items:stretch;}
   .nav-tabs .ntab{position:relative;z-index:2;align-self:stretch;margin-top:8px;padding:0 18px;border-radius:14px 14px 0 0;background:transparent;transition:color .2s;}
   .nav-tabs .ntab:hover{background:transparent;color:var(--nero);}
-  .nav-tabs .ntab.on{background:transparent;color:var(--nero);}
-  #nav-ind{position:absolute;z-index:1;top:8px;bottom:0;left:0;width:0;background:var(--sabbia);border-radius:14px 14px 0 0;pointer-events:none;}
-  #nav-ind::before,#nav-ind::after{content:'';position:absolute;bottom:0;width:14px;height:14px;}
-  #nav-ind::before{left:-14px;background:radial-gradient(circle at 0 0,transparent 13.5px,var(--sabbia) 14px);}
-  #nav-ind::after{right:-14px;background:radial-gradient(circle at 100% 0,transparent 13.5px,var(--sabbia) 14px);}
-  .sheet-wrap{background:var(--bianco);}
-  .sheet{border-radius:20px 20px 0 0;min-height:calc(100vh - 56px);background:linear-gradient(180deg,var(--sabbia) 0,color-mix(in srgb,var(--sabbia) 35%,var(--carta)) 55px,var(--carta) 140px) no-repeat var(--carta);}
+  .nav-tabs .ntab.on{background:transparent;color:#1C1C1C;}
+  .sheet{min-height:calc(100vh - 56px);}
 }
+/* Linguetta scorrevole + pagina collegata: valido sia desktop che mobile */
+.nav-ind{position:absolute;z-index:1;top:8px;bottom:0;left:0;width:0;background:var(--sabbia);border-radius:14px 14px 0 0;pointer-events:none;}
+.nav-ind::before,.nav-ind::after{content:'';position:absolute;bottom:0;width:14px;height:14px;}
+.nav-ind::before{left:-14px;background:radial-gradient(circle at 0 0,transparent 13.5px,var(--sabbia) 14px);}
+.nav-ind::after{right:-14px;background:radial-gradient(circle at 100% 0,transparent 13.5px,var(--sabbia) 14px);}
+.ntab.on{color:#1C1C1C;}
+.sheet-wrap{background:var(--bianco);}
+.sheet{border-radius:20px 20px 0 0;background:linear-gradient(180deg,var(--sabbia) 0,color-mix(in srgb,var(--sabbia) 35%,var(--carta)) 55px,var(--carta) 140px) no-repeat var(--carta);}
 
 .topbar-left{display:flex;align-items:center;gap:14px;flex-shrink:0;min-width:150px;}
 .pill-hub-wrap{display:inline-flex;padding:1.5px;background:var(--bordo);border-radius:999px;clip-path:polygon(17px 0,100% 0,100% 100%,17px 100%,0 50%);transition:background .2s;flex-shrink:0;}
@@ -194,7 +202,7 @@ input,textarea,button{font-family:inherit;}
     <div class="sys-mini" id="save-btn"><span class="sys-mini-dot"></span><span id="save-label">Salvato</span></div>
   </div>
   <div class="nav-tabs" id="desktop-nav">
-    <span id="nav-ind"></span>
+    <span id="nav-ind" class="nav-ind"></span>
     <button class="ntab on" id="nb-calc"     onclick="switchTab('calc')">    <span class="ntab-icon">🖨️</span> Calcolatore</button>
     <button class="ntab"    id="nb-filament" onclick="switchTab('filament')"><span class="ntab-icon">🧵</span> Magazzino</button>
     <button class="ntab"    id="nb-orders"   onclick="switchTab('orders')">  <span class="ntab-icon">📋</span> Ordini</button>
@@ -238,8 +246,9 @@ input,textarea,button{font-family:inherit;}
 </div>
 
 <!-- MOBILE NAV BAR - shown only on mobile, hidden on desktop -->
-<div class="mobile-nav-bar" id="mobile-nav-bar" style="display:none;background:var(--bianco);border-bottom:1px solid var(--bordo);">
+<div class="mobile-nav-bar" id="mobile-nav-bar" style="display:none;background:var(--bianco);">
   <div id="mobile-tabs" style="display:flex;width:100%;scrollbar-width:none;">
+    <span id="nav-ind-m" class="nav-ind"></span>
     <button class="ntab on" id="mnb-hardware" onclick="switchTab('hardware')"><span class="ntab-icon">⚙️</span> Macchina</button>
     <button class="ntab"    id="mnb-calc"     onclick="switchTab('calc')">    <span class="ntab-icon">🖨️</span> Calcolatore</button>
     <button class="ntab"    id="mnb-filament" onclick="switchTab('filament')"><span class="ntab-icon">🧵</span> Magazzino</button>
@@ -545,27 +554,30 @@ function gateEditableField(el,msg){
 })();
 
 // ── NAVIGATION ──
-let _navPos=null;
-function moveNavInd(){
-  const ind=document.getElementById('nav-ind'),nav=document.getElementById('desktop-nav'),b=document.getElementById('nb-'+curTab);
-  if(!ind||!nav||!b||!b.offsetWidth)return;
+let _navPos={};
+function moveIndFor(key,indId,prefix){
+  const ind=document.getElementById(indId),b=document.getElementById(prefix+curTab);
+  if(!ind||!b||!b.offsetWidth)return;
   const l=b.offsetLeft,w=b.offsetWidth;
-  if(!_navPos){ind.style.transition='none';ind.style.left=l+'px';ind.style.width=w+'px';_navPos={l,w};return;}
-  const o=_navPos;_navPos={l,w};
+  if(!_navPos[key]){ind.style.transition='none';ind.style.left=l+'px';ind.style.width=w+'px';_navPos[key]={l,w};return;}
+  const o=_navPos[key];_navPos[key]={l,w};
   if(o.l===l&&o.w===w){ind.style.transition='none';return;}
-  clearTimeout(moveNavInd._t);
+  clearTimeout(ind._t);
   // fase 1: la linguetta si allunga coprendo tutta la riga fino alla nuova voce; fase 2: si restringe sulla voce scelta
   const a=Math.min(o.l,l),z=Math.max(o.l+o.w,l+w),dist=Math.abs(l-o.l);
   const d1=Math.min(.42,.16+dist/1800),d2=Math.min(.42,.2+dist/1800);
   ind.style.transition='left '+d1+'s cubic-bezier(.4,0,.2,1),width '+d1+'s cubic-bezier(.4,0,.2,1)';
   ind.style.left=a+'px';ind.style.width=(z-a)+'px';
-  moveNavInd._t=setTimeout(()=>{
+  ind._t=setTimeout(()=>{
     ind.style.transition='left '+d2+'s cubic-bezier(.3,.7,.2,1),width '+d2+'s cubic-bezier(.3,.7,.2,1)';
     ind.style.left=l+'px';ind.style.width=w+'px';
   },d1*1000*.75);
 }
-window.addEventListener('resize',()=>{_navPos=null;moveNavInd();});
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{_navPos=null;moveNavInd();});
+function moveNavInd(){moveIndFor('d','nav-ind','nb-');moveIndFor('m','nav-ind-m','mnb-');}
+function resetNavInd(){_navPos={};moveNavInd();}
+window.addEventListener('resize',resetNavInd);
+window.addEventListener('orientationchange',()=>setTimeout(resetNavInd,200));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resetNavInd);
 function switchTab(t){
   curTab=t;
   document.querySelectorAll('.ntab').forEach(b=>b.classList.remove('on'));
