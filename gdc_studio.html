@@ -588,6 +588,13 @@ function resetNavInd(){_navPos={};moveNavInd();}
 window.addEventListener('resize',resetNavInd);
 window.addEventListener('orientationchange',()=>setTimeout(resetNavInd,200));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resetNavInd);
+// Le voci cambiano larghezza dopo il primo disegno (font/emoji che si caricano in ritardo, per esempio su Windows):
+// la linguetta si riallinea da sola a ogni variazione di dimensione delle voci, senza animazione.
+window.addEventListener('load',resetNavInd);
+if(window.ResizeObserver){
+  const _navRO=new ResizeObserver(()=>{clearTimeout(_navRO._t);_navRO._t=setTimeout(resetNavInd,30);});
+  document.querySelectorAll('#desktop-nav,#mobile-tabs,.ntab').forEach(el=>_navRO.observe(el));
+}
 function switchTab(t){
   curTab=t;
   document.querySelectorAll('.ntab').forEach(b=>b.classList.remove('on'));
