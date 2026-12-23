@@ -558,11 +558,11 @@ let _navPos={};
 function moveIndFor(key,indId,prefix){
   const ind=document.getElementById(indId),b=document.getElementById(prefix+curTab);
   if(!ind||!b||!b.offsetWidth)return;
+  clearTimeout(ind._t); // annulla subito un'eventuale seconda fase in sospeso: userebbe misure vecchie
   const l=b.offsetLeft,w=b.offsetWidth;
   if(!_navPos[key]){ind.style.transition='none';ind.style.left=l+'px';ind.style.width=w+'px';_navPos[key]={l,w};return;}
   const o=_navPos[key];_navPos[key]={l,w};
   if(o.l===l&&o.w===w){ind.style.transition='none';return;}
-  clearTimeout(ind._t);
   // fase 1: la linguetta si allunga coprendo tutta la riga fino alla nuova voce; fase 2: si restringe sulla voce scelta
   const a=Math.min(o.l,l),z=Math.max(o.l+o.w,l+w),dist=Math.abs(l-o.l);
   const d1=Math.min(.42,.16+dist/1800),d2=Math.min(.42,.2+dist/1800);
@@ -570,7 +570,9 @@ function moveIndFor(key,indId,prefix){
   ind.style.left=a+'px';ind.style.width=(z-a)+'px';
   ind._t=setTimeout(()=>{
     ind.style.transition='left '+d2+'s cubic-bezier(.3,.7,.2,1),width '+d2+'s cubic-bezier(.3,.7,.2,1)';
-    ind.style.left=l+'px';ind.style.width=w+'px';
+    // rimisura: nel frattempo il layout può essere cambiato (es. scompare la barra di scorrimento)
+    const l2=b.offsetLeft,w2=b.offsetWidth;_navPos[key]={l:l2,w:w2};
+    ind.style.left=l2+'px';ind.style.width=w2+'px';
   },d1*1000*.75);
 }
 // Su telefono, se la voce attiva è la prima o l'ultima tocca il bordo dello schermo: lì l'angolo della pagina diventa
